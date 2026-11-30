@@ -2,11 +2,11 @@
   "schema": 1,
   "releases": {
     "folkweave": "0.11.0",
-    "imvault": "0.28.0",
-    "songstead": "0.17.3",
+    "imvault": "0.28.2",
+    "songstead": "0.18.1",
     "tidings": "0.12.0",
-    "witmoot": "0.24.2",
-    "comfylib": "0.7.3",
+    "witmoot": "0.25.1",
+    "comfylib": "0.8.0",
     "comfylib/oidc": "0.1.0",
     "arise": "0.0.58"
   }

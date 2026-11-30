@@ -1,0 +1,19 @@
+name: Release parity
+
+on:
+  schedule:
+    - cron: '23 7 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Compare GitHub, overlay, and website versions
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/release_catalog.py

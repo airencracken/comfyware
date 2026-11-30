@@ -5,9 +5,9 @@ and small communities.
 
 | Package | Release | What it does |
 | --- | --- | --- |
-| `www-apps/imvault` | `0.28.0` | [Imvault](https://github.com/airencracken/imvault): photos and short clips |
-| `www-apps/witmoot` | `0.24.2` | [Witmoot](https://github.com/airencracken/witmoot): a bulletin board |
-| `www-apps/songstead` | `0.17.3` | [Songstead](https://github.com/airencracken/songstead): music recommendations |
+| `www-apps/imvault` | `0.28.2` | [Imvault](https://github.com/airencracken/imvault): photos and short clips |
+| `www-apps/witmoot` | `0.25.1` | [Witmoot](https://github.com/airencracken/witmoot): a bulletin board |
+| `www-apps/songstead` | `0.18.1` | [Songstead](https://github.com/airencracken/songstead): music recommendations |
 | `www-apps/folkweave` | `0.11.0` | [Folkweave](https://github.com/airencracken/folkweave): a private group timeline |
 | `www-apps/tidings` | `0.12.0` | [Tidings](https://github.com/airencracken/tidings): an RSS and Atom reader |
 
@@ -68,9 +68,9 @@ Optional USE flags, in `/etc/portage/package.use/comfyware`:
 - `ffmpeg` on Imvault makes video thumbnails and enforces clip length.
 - `bubblewrap` on Imvault, Witmoot or Songstead installs a non-setuid launcher
   for service confinement. Turn it on in the service settings; see the
-  [Imvault](https://github.com/airencracken/imvault/blob/v0.28.0/docs/sandbox.md),
-  [Witmoot](https://github.com/airencracken/witmoot/blob/v0.24.2/docs/sandbox.md) or
-  [Songstead](https://github.com/airencracken/songstead/blob/v0.17.3/docs/sandbox.md)
+  [Imvault](https://github.com/airencracken/imvault/blob/v0.28.2/docs/sandbox.md),
+  [Witmoot](https://github.com/airencracken/witmoot/blob/v0.25.1/docs/sandbox.md) or
+  [Songstead](https://github.com/airencracken/songstead/blob/v0.18.1/docs/sandbox.md)
   guide. Imvault's media sandbox also needs `ffmpeg`.
 - `zstd` is on by default and compresses backups. Without it, the apps use
   built-in gzip.
@@ -119,11 +119,11 @@ Keep OpenRC files at mode 0600, since they can hold mail passwords.
    with scripts.
 
 Each app's deployment guide has the details:
-[Imvault](https://github.com/airencracken/imvault/blob/v0.28.0/docs/deployment.md),
-[Witmoot](https://github.com/airencracken/witmoot/blob/v0.24.2/docs/deployment.md),
-[Songstead](https://github.com/airencracken/songstead/blob/v0.17.3/docs/deployment.md),
-[Folkweave](https://github.com/airencracken/folkweave/blob/v0.9.0/docs/deployment.md),
-[Tidings](https://github.com/airencracken/tidings/blob/v0.9.3/docs/deployment.md).
+[Imvault](https://github.com/airencracken/imvault/blob/v0.28.2/docs/deployment.md),
+[Witmoot](https://github.com/airencracken/witmoot/blob/v0.25.1/docs/deployment.md),
+[Songstead](https://github.com/airencracken/songstead/blob/v0.18.1/docs/deployment.md),
+[Folkweave](https://github.com/airencracken/folkweave/blob/v0.11.0/docs/deployment.md),
+[Tidings](https://github.com/airencracken/tidings/blob/v0.12.0/docs/deployment.md).
 
 OpenRC logs go to `/var/log/APP.log` and logrotate rotates them; keep its cron
 job or timer on. Under systemd, logs go to the journal.
@@ -139,28 +139,28 @@ them off-host.
 To change the schedule, set `APP_BACKUP_INTERVAL` (0 turns it off),
 `APP_BACKUP_KEEP`, `APP_BACKUP_MAX_BYTES` or `APP_BACKUP_COPY_MAX_BYTES`, with
 `APP` as the app's name in capitals. Restore steps are in each guide:
-[Imvault](https://github.com/airencracken/imvault/blob/v0.28.0/docs/automatic-backups.md),
-[Witmoot](https://github.com/airencracken/witmoot/blob/v0.24.2/docs/automatic-backups.md),
-[Songstead](https://github.com/airencracken/songstead/blob/v0.17.3/docs/automatic-backups.md),
-[Folkweave](https://github.com/airencracken/folkweave/blob/v0.9.0/docs/automatic-backups.md),
-[Tidings](https://github.com/airencracken/tidings/blob/v0.9.3/docs/automatic-backups.md).
+[Imvault](https://github.com/airencracken/imvault/blob/v0.28.2/docs/automatic-backups.md),
+[Witmoot](https://github.com/airencracken/witmoot/blob/v0.25.1/docs/automatic-backups.md),
+[Songstead](https://github.com/airencracken/songstead/blob/v0.18.1/docs/automatic-backups.md),
+[Folkweave](https://github.com/airencracken/folkweave/blob/v0.11.0/docs/automatic-backups.md),
+[Tidings](https://github.com/airencracken/tidings/blob/v0.12.0/docs/automatic-backups.md).
 
 Imvault can also write extra verified snapshots to another directory. Create
 `/var/backups/imvault` (mode 0700, owned by `imvault`), then enable
 `imvault-backup.timer` on systemd, or copy `examples/cron/imvault-backup` into
 `/etc/cron.d/` (mode 0644) on OpenRC. Neither is on by default. Both keep seven
 snapshots; change `--keep` for another count. See the
-[operations guide](https://github.com/airencracken/imvault/blob/v0.28.0/docs/operations.md).
+[operations guide](https://github.com/airencracken/imvault/blob/v0.28.2/docs/operations.md).
 
 ### Connect the apps
 
 The apps can link to each other and share a community sign-in. Both are off
 until you configure them, and accounts stay separate. See the suite guides for
-[Imvault](https://github.com/airencracken/imvault/blob/v0.28.0/docs/suite.md),
-[Witmoot](https://github.com/airencracken/witmoot/blob/v0.24.2/docs/suite.md),
-[Songstead](https://github.com/airencracken/songstead/blob/v0.17.3/docs/suite.md),
-[Folkweave](https://github.com/airencracken/folkweave/blob/v0.9.0/docs/suite.md) and
-[Tidings](https://github.com/airencracken/tidings/blob/v0.9.3/docs/suite.md).
+[Imvault](https://github.com/airencracken/imvault/blob/v0.28.2/docs/suite.md),
+[Witmoot](https://github.com/airencracken/witmoot/blob/v0.25.1/docs/suite.md),
+[Songstead](https://github.com/airencracken/songstead/blob/v0.18.1/docs/suite.md),
+[Folkweave](https://github.com/airencracken/folkweave/blob/v0.11.0/docs/suite.md) and
+[Tidings](https://github.com/airencracken/tidings/blob/v0.12.0/docs/suite.md).
 
 ## Update
 
@@ -247,6 +247,11 @@ one app. The shared `release-plan` command with
 `--catalog ../comfyware/release-catalog.json --suite-root ..` checks all five
 apps, these recipes and the website together, and `--verify-plan` refuses
 source changes made after planning.
+
+`python3 scripts/release_catalog.py` compares the latest public GitHub releases
+with this overlay, the website repository, and the live homepage. It exits
+with status 1 for version drift or 2 when it cannot verify a source. The
+**Release parity** workflow runs daily and can also be started on demand.
 
 ## Also made here
 

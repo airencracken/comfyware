@@ -152,11 +152,16 @@ class RecipeConventions(unittest.TestCase):
         live = live_equivalent(text, "imvault")
         self.assertNotEqual(live_equivalent(text.replace("fperms 0600", "fperms 0644"), "imvault"), live)
 
-    def test_imvault_release_preparation_accepts_archives_and_rejects_changed_pins(self):
-        package = ROOT / "www-apps" / "imvault"
+    def test_release_preparation_accepts_archives_and_rejects_changed_pins(self):
+        for app, version in (("imvault", "0.28.0"), ("imvault", "0.28.2"), ("witmoot", "0.25.1")):
+            with self.subTest(app=app, version=version):
+                self.check_release_preparation(app, version)
+
+    def check_release_preparation(self, app, version):
+        package = ROOT / "www-apps" / app
         self.assertIn('PATCHES=( "${FILESDIR}/${P}-archive-prepare.patch" )',
-                      (package / "imvault-0.28.0.ebuild").read_text())
-        patch = package / "files" / "imvault-0.28.0-archive-prepare.patch"
+                      (package / f"{app}-{version}.ebuild").read_text())
+        patch = package / "files" / f"{app}-{version}-archive-prepare.patch"
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             script = root / "scripts" / "release" / "prepare.sh"
@@ -169,7 +174,7 @@ class RecipeConventions(unittest.TestCase):
                 'exec python3 scripts/comfy.py prepare-release "$@"\n')
             (root / "scripts" / "comfy.py").write_text(
                 "from pathlib import Path\nPath('prepared').touch()\n")
-            (root / "go.mod").write_text("module imvault\n")
+            (root / "go.mod").write_text(f"module {app}\n")
             (root / "go.sum").write_text("original checksum\n")
             go = root / "go"
             go.write_text('#!/bin/sh\nif [ "$2" = download ] && [ "$CHANGE_PIN" = yes ]; then\n'
