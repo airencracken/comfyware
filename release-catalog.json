@@ -1,15 +1,15 @@
 {
   "schema": 1,
   "releases": {
-    "folkweave": "0.12.1",
-    "imvault": "0.29.1",
-    "songstead": "0.19.3",
-    "tidings": "0.14.0",
-    "witmoot": "0.26.2",
-    "comfylib": "0.10.0",
+    "folkweave": "0.13.0",
+    "imvault": "0.29.2",
+    "songstead": "0.20.0",
+    "tidings": "0.15.0",
+    "witmoot": "0.27.0",
+    "comfylib": "0.11.0",
     "comfylib/oidc": "0.1.0",
     "arise": "0.0.60",
-    "overlook": "0.1.0",
-    "comfysso": "0.1.0"
+    "overlook": "0.2.0",
+    "comfysso": "0.1.1"
   }
 }

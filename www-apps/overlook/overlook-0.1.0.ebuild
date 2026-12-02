@@ -48,9 +48,6 @@ src_install() {
 	dobin overlook
 	einstalldocs
 	dodoc -r docs
-	if [[ -f docs/overlook.1 ]]; then
-		doman docs/overlook.1
-	fi
 	docinto examples
 	dodoc deploy/caddy/Caddyfile
 	docompress -x "/usr/share/doc/${PF}/examples"

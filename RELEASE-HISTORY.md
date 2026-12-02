@@ -3,6 +3,21 @@
 Notes from past overlay releases. Each app's own release notes are the full
 record.
 
+## Terminal access and coordinated app updates
+
+Overlook 0.2.0 adds SSH, curl, individual widget endpoints, and the
+`overlook once` command. The package installs `man overlook`.
+Tidings 0.15.0 adds SSH reading and groups repeat coverage across publishers.
+Witmoot 0.27.0 adds polls and supports posting and attachment previews over SSH.
+Each SSH listener is optional and has its own service settings.
+
+Folkweave 0.13.0 adds timeline pins. Songstead 0.20.0 adds direct entry into a
+private listening queue. Imvault 0.29.2 improves account linking, and ComfySSO
+0.1.1 aligns its library version. All seven packages use Comfylib 0.11.0.
+
+Back up the data directories before upgrading Folkweave, Tidings, and Witmoot.
+Their upgrades add database migrations.
+
 ## Witmoot reading progress
 
 The `www-apps/witmoot-0.26.2-r1` package removes the bookmark button from
