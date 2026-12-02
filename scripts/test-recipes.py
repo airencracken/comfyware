@@ -23,8 +23,10 @@ def release_recipes(app):
         match = VERSION.fullmatch(version)
         if not match:
             raise ValueError(f"{recipe.name}: unexpected version {version!r}")
-        found.append((tuple(int(part) for part in match[1].split(".")), recipe))
-    return [recipe for _, recipe in sorted(found)]
+        upstream = tuple(int(part) for part in match[1].split("."))
+        revision = int(match[2][2:]) if match[2] else 0
+        found.append((upstream, revision, recipe))
+    return [recipe for _, _, recipe in sorted(found)]
 
 
 def recipe_errors(text):
@@ -55,7 +57,7 @@ def live_equivalent(release_text, app):
     text = release_text.replace(
         "# SPDX-License-Identifier: AGPL-3.0-or-later\n",
         "# SPDX-License-Identifier: AGPL-3.0-or-later\n# Live ebuild for the master branch.\n", 1)
-    text = text.replace('PATCHES=( "${FILESDIR}/${P}-archive-prepare.patch" )\n\n', "")
+    text = re.sub(r"^(?:# Backport[^\n]*\n)?PATCHES=\([^)]*\)\n\n", "", text, flags=re.MULTILINE)
     text = text.replace("inherit go-module systemd", "inherit git-r3 go-module systemd", 1)
     text = re.sub(r'SRC_URI="\n.*?"\nS="\$\{WORKDIR\}/\$\{PN\}_\$\{PV\}_source"\n',
                   f'EGIT_REPO_URI="https://github.com/airencracken/{app}.git"\nEGIT_BRANCH="master"\n',
@@ -97,7 +99,8 @@ class CompiledVersionTests(unittest.TestCase):
     def test_release_and_live_builds_report_the_package_version(self):
         for app in APPS:
             release = release_recipes(app)[-1]
-            for recipe, version in [(release, release.stem.removeprefix(app + "-")),
+            upstream = release.stem.removeprefix(app + "-").split("-r", 1)[0]
+            for recipe, version in [(release, upstream),
                                     (release.parent / f"{app}-9999.ebuild", "9999")]:
                 with self.subTest(recipe=recipe.name):
                     arguments = compile_arguments(recipe, app, version)
@@ -130,6 +133,31 @@ class RecipeConventions(unittest.TestCase):
                 live = ROOT / "www-apps" / app / f"{app}-9999.ebuild"
                 self.assertEqual(live.read_text(), live_equivalent(newest.read_text(), app),
                                  f"{live.name} drifted from {newest.name}")
+
+    def test_witmoot_revision_applies_reading_progress_to_the_same_distfiles(self):
+        package = ROOT / "www-apps/witmoot"
+        script = r'''
+inherit() { :; }
+PN=witmoot
+PV=0.26.2
+P="${PN}-${PV}"
+PF="$2"
+FILESDIR="$3"
+source "$1" || exit 1
+printf '%s\0' "$SRC_URI" "${PATCHES[@]}"
+'''
+        values = {}
+        for version in ("witmoot-0.26.2", "witmoot-0.26.2-r1"):
+            result = subprocess.run(["bash", "-c", script, "reading-progress-test",
+                                     str(package / (version + ".ebuild")), version, str(package / "files")],
+                                    check=True, capture_output=True, text=True)
+            values[version] = result.stdout.rstrip("\0").split("\0")
+        patch = package / "files/witmoot-0.26.2-r1-reading-progress.patch"
+        self.assertEqual(values["witmoot-0.26.2-r1"], [*values["witmoot-0.26.2"], str(patch)])
+        paths = subprocess.check_output(["git", "apply", "--numstat", patch], text=True, cwd=ROOT)
+        for path in ("internal/forum/migrations/025_reading_progress.sql",
+                     "internal/forum/templates/conversations.html", "internal/forum/reading_progress_test.go"):
+            self.assertIn(path, paths)
 
     def test_convention_mutations_are_rejected(self):
         text = release_recipes("witmoot")[-1].read_text()

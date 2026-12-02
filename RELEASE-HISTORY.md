@@ -3,6 +3,12 @@
 Notes from past overlay releases. Each app's own release notes are the full
 record.
 
+## Witmoot reading progress
+
+The `www-apps/witmoot-0.26.2-r1` package removes the bookmark button from
+each post. Conversations track your reading position and show a single
+resume link when you return. The database migration keeps existing bookmarks.
+
 ## Overlook and ComfySSO
 
 The first Overlook and ComfySSO releases include OpenRC and systemd services.

@@ -1,0 +1,568 @@
+diff --git a/Makefile b/Makefile
+index d549413e1e145bfab97ebb3d39f6674c75b4131c..8db39d4eeece6f395d5217e04fd4751e1c168eba 100644
+--- a/Makefile
++++ b/Makefile
+@@ -31,6 +31,7 @@ test: ## Run Go tests with the race detector
+ 
+ test-js: ## Check the JavaScript syntax (needs Node)
+ 	node --check internal/forum/static/app.js
++	node --check internal/forum/static/reading-progress.js
+ 
+ test-browser: build ## Run browser checks (needs Node and Playwright; see README)
+ 	node scripts/browser/check.mjs
+diff --git a/README.md b/README.md
+index d8fef8fcdb1680aae5d22925a9417e2b89a9d3c7..6c320bbead71ee29e76c9202aa9b9139225220f7 100644
+--- a/README.md
++++ b/README.md
+@@ -169,9 +169,10 @@ Set `WITMOOT_BASE_URL` to your public address, such as
+ - **Recent** shows each new post and reply from boards you can read, newest
+   first. **Read in conversation** takes you to that exact post.
+ - **Search** finds conversations by title or post text, archived ones too.
+-- **Bookmark here** saves your place in a conversation. Open **Bookmarks**
+-  or use **Resume reading** in the conversation to return to that post.
+-  Bookmarks are private and follow your current access to each board.
++- When you’re signed in, Witmoot remembers how far you’ve scrolled in a
++  conversation. Use **Resume reading** to return to that post. Your position
++  is private and follows your current access to each board. Earlier saved
++  bookmarks remain available under **Bookmarks**.
+ - **Edit** your own posts while you can post. Edits show a timestamp and do
+   not bump the conversation.
+ - **Your account** holds your profile (name, bio, and up to five links), your
+diff --git a/internal/forum/member_profiles_migration_test.go b/internal/forum/member_profiles_migration_test.go
+index 70d7aeb4aefa167983a66d672b5b445692126726..9653b590e815fce980c700ca9eb73fa456ffe434 100644
+--- a/internal/forum/member_profiles_migration_test.go
++++ b/internal/forum/member_profiles_migration_test.go
+@@ -2,24 +2,34 @@
+ package forum
+ 
+ import (
++	"database/sql"
++	"fmt"
++	"path/filepath"
+ 	"testing"
+ )
+ 
+ func TestMemberProfileMigrationPreservesAccounts(t *testing.T) {
+-	s := testStore(t)
+ 	ctx := t.Context()
+-	id := testMember(t, s, "alice")
+-	var path, beforeName, beforeHash string
+-	if err := s.db.QueryRow("SELECT file FROM pragma_database_list WHERE name='main'").Scan(&path); err != nil {
+-		t.Fatal(err)
+-	}
+-	if err := s.db.QueryRow("SELECT username,password_hash FROM users WHERE id=?", id).Scan(&beforeName, &beforeHash); err != nil {
++	path := filepath.Join(t.TempDir(), "witmoot.db")
++	before, err := sql.Open("sqlite", path)
++	if err != nil {
+ 		t.Fatal(err)
+ 	}
+-	if _, err := s.db.Exec("DROP INDEX posts_recent; DROP TABLE member_profiles; ALTER TABLE instance_branding DROP COLUMN palette; PRAGMA user_version=18"); err != nil {
++	t.Cleanup(func() { before.Close() })
++	for i, migration := range migrationFiles[:18] {
++		body, err := migrations.ReadFile("migrations/" + migration)
++		if err != nil {
++			t.Fatal(err)
++		}
++		if _, err := before.Exec(string(body) + fmt.Sprintf("; PRAGMA user_version=%d", i+1)); err != nil {
++			t.Fatal(err)
++		}
++	}
++	const id, beforeName, beforeHash = 1, "alice", "test-account-password-hash"
++	if _, err := before.Exec("INSERT INTO users(id,username,password_hash,role,created_at) VALUES(?,?,?,'member',1)", id, beforeName, beforeHash); err != nil {
+ 		t.Fatal(err)
+ 	}
+-	if err := s.db.Close(); err != nil {
++	if err := before.Close(); err != nil {
+ 		t.Fatal(err)
+ 	}
+ 	upgraded, err := OpenStore(path)
+diff --git a/internal/forum/migration_backup.go b/internal/forum/migration_backup.go
+index bb8ba7f56e94faa693037f4a77437efda2265483..cb4b7fa6e485c912310bcba419f64c4b7f7f70cf 100644
+--- a/internal/forum/migration_backup.go
++++ b/internal/forum/migration_backup.go
+@@ -8,7 +8,7 @@ import (
+ 	"path/filepath"
+ )
+ 
+-var migrationFiles = []string{"001_initial.sql", "002_access_modes.sql", "003_imvault.sql", "004_invitations.sql", "005_board_access_and_edits.sql", "006_board_lifecycle.sql", "007_user_groups.sql", "008_invite_attribution.sql", "009_instance_branding.sql", "010_auth_tokens.sql", "011_user_email.sql", "012_user_avatars.sql", "013_community_care.sql", "014_moderation_log.sql", "015_account_deletion.sql", "016_display_timezone.sql", "017_version_display.sql", "018_avatar_animation.sql", "019_member_profiles.sql", "020_recent_posts.sql", "021_forget_activity.sql", "022_site_palette.sql", "023_two_factor.sql", "024_bookmarks.sql"}
++var migrationFiles = []string{"001_initial.sql", "002_access_modes.sql", "003_imvault.sql", "004_invitations.sql", "005_board_access_and_edits.sql", "006_board_lifecycle.sql", "007_user_groups.sql", "008_invite_attribution.sql", "009_instance_branding.sql", "010_auth_tokens.sql", "011_user_email.sql", "012_user_avatars.sql", "013_community_care.sql", "014_moderation_log.sql", "015_account_deletion.sql", "016_display_timezone.sql", "017_version_display.sql", "018_avatar_animation.sql", "019_member_profiles.sql", "020_recent_posts.sql", "021_forget_activity.sql", "022_site_palette.sql", "023_two_factor.sql", "024_bookmarks.sql", "025_reading_progress.sql"}
+ 
+ func (s *Store) backupBeforeMigration(database string) (err error) {
+ 	var version int
+diff --git a/internal/forum/migrations/025_reading_progress.sql b/internal/forum/migrations/025_reading_progress.sql
+new file mode 100644
+index 0000000000000000000000000000000000000000..9ae00fd343526cdf2c28503d23e27422c03c0dfd
+--- /dev/null
++++ b/internal/forum/migrations/025_reading_progress.sql
+@@ -0,0 +1,12 @@
++CREATE TABLE reading_progress (
++    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
++    topic_id INTEGER NOT NULL REFERENCES topics(id) ON DELETE CASCADE,
++    post_id INTEGER NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
++    PRIMARY KEY (user_id, topic_id)
++);
++
++CREATE TRIGGER forget_deleted_user_reading_progress AFTER UPDATE OF deleted ON users
++WHEN NEW.deleted
++BEGIN
++    DELETE FROM reading_progress WHERE user_id = NEW.id;
++END;
+diff --git a/internal/forum/reading_progress.go b/internal/forum/reading_progress.go
+new file mode 100644
+index 0000000000000000000000000000000000000000..34c61fd12a675a0b5407c2f31c8c1ab02dddd50d
+--- /dev/null
++++ b/internal/forum/reading_progress.go
+@@ -0,0 +1,59 @@
++// SPDX-License-Identifier: AGPL-3.0-or-later
++
++package forum
++
++import (
++	"context"
++	"database/sql"
++	"net/http"
++	"strconv"
++)
++
++func (s *Store) saveReadingProgress(ctx context.Context, reader *User, topicID, postID int64) error {
++	// Concurrent tabs and rereads cannot move a reading position backwards.
++	result, err := s.db.ExecContext(ctx, visibleTopics+`
++		INSERT INTO reading_progress(user_id, topic_id, post_id)
++		SELECT account.id,p.topic_id,p.id FROM posts p JOIN visible_topics t ON t.id=p.topic_id
++		JOIN users account ON account.id=? AND account.deleted=0
++		WHERE p.topic_id=? AND p.id=? AND p.removed=0
++		ON CONFLICT(user_id,topic_id) DO UPDATE SET post_id=max(reading_progress.post_id,excluded.post_id)`,
++		append(readerArgs(reader), reader.ID, topicID, postID)...)
++	if err != nil {
++		return err
++	}
++	count, err := result.RowsAffected()
++	if err == nil && count == 0 {
++		return sql.ErrNoRows
++	}
++	return err
++}
++
++func (s *Store) readingProgress(ctx context.Context, reader *User, topicID int64) (Post, error) {
++	var post Post
++	// If the post was removed, resume at the nearest earlier visible post.
++	err := s.db.QueryRowContext(ctx, visibleTopics+`
++		SELECT p.id,p.topic_id,(SELECT count(*) FROM posts earlier WHERE earlier.topic_id=p.topic_id AND earlier.id<=p.id)
++		FROM reading_progress progress JOIN visible_topics t ON t.id=progress.topic_id
++		JOIN posts p ON p.topic_id=progress.topic_id AND p.id<=progress.post_id AND p.removed=0
++		WHERE progress.user_id=? AND progress.topic_id=? ORDER BY p.id DESC LIMIT 1`,
++		append(readerArgs(reader), reader.ID, topicID)...).Scan(&post.ID, &post.TopicID, &post.Number)
++	return post, err
++}
++
++func (a *App) rememberReadingPosition(w http.ResponseWriter, r *http.Request) {
++	if err := r.ParseForm(); err != nil {
++		a.fail(w, r, http.StatusBadRequest, "That reading position is not valid.")
++		return
++	}
++	topicID := pathID(r)
++	postID, err := strconv.ParseInt(r.PostForm.Get("post"), 10, 64)
++	if err != nil || topicID < 1 || postID < 1 || len(r.PostForm["post"]) != 1 {
++		a.fail(w, r, http.StatusBadRequest, "That reading position is not valid.")
++		return
++	}
++	if err := a.store.saveReadingProgress(r.Context(), state(r).User, topicID, postID); err != nil {
++		a.storeError(w, r, err)
++		return
++	}
++	w.WriteHeader(http.StatusNoContent)
++}
+diff --git a/internal/forum/reading_progress_test.go b/internal/forum/reading_progress_test.go
+new file mode 100644
+index 0000000000000000000000000000000000000000..2d1cb69cfc981c776aee1ee04cf1a2007c054740
+--- /dev/null
++++ b/internal/forum/reading_progress_test.go
+@@ -0,0 +1,158 @@
++// SPDX-License-Identifier: AGPL-3.0-or-later
++
++package forum
++
++import (
++	"database/sql"
++	"errors"
++	"fmt"
++	"net/http"
++	"net/url"
++	"path/filepath"
++	"strings"
++	"sync"
++	"testing"
++)
++
++func TestReadingProgressIsPrivateAndMonotonic(t *testing.T) {
++	f := privateBoardFixture(t)
++	store := f.app.store
++	ctx := t.Context()
++	second, _, err := store.Reply(ctx, f.topicID, f.writer.ID, "One more post")
++	if err != nil {
++		t.Fatal(err)
++	}
++	otherTopic, err := store.CreateTopic(ctx, f.boardID, f.writer.ID, "Another conversation", "A separate reading position", AudienceMembers)
++	if err != nil {
++		t.Fatal(err)
++	}
++	topic := fmt.Sprintf("/topics/%d", f.topicID)
++	action := topic + "/reading-position"
++	reader := sessionClient(t, f.app, f.reader)
++	outsider := sessionClient(t, f.app, f.outsider)
++	writer := sessionClient(t, f.app, f.writer)
++	readerPost := func(postID int64) url.Values { return url.Values{"post": {fmt.Sprint(postID)}} }
++
++	if thread := reader.request(http.MethodGet, topic, nil, nil); thread.Code != 200 ||
++		!strings.Contains(thread.Body.String(), `data-reading-position="`+action+`"`) ||
++		strings.Contains(thread.Body.String(), "Bookmark here") || strings.Contains(thread.Body.String(), "Resume reading") {
++		t.Fatal("new threads should track progress without per-post bookmark forms")
++	}
++	requireStatus(t, reader.request(http.MethodGet, action, nil, nil), http.StatusMethodNotAllowed)
++	requireStatus(t, reader.request(http.MethodPost, action, url.Values{"csrf": {"incorrect"}, "post": {fmt.Sprint(second)}}, nil), http.StatusForbidden)
++	requireStatus(t, outsider.post(action, readerPost(second)), http.StatusNotFound)
++	for _, input := range []url.Values{nil, {"post": {"0"}}, {"post": {"not-an-id"}}, {"post": {"1", "2"}}, {"post": {"1 OR 1=1"}}} {
++		requireStatus(t, reader.post(action, input), http.StatusBadRequest)
++	}
++	requireStatus(t, reader.post(fmt.Sprintf("/topics/%d/reading-position", otherTopic), readerPost(second)), http.StatusNotFound)
++	requireStatus(t, reader.post(action, readerPost(second)), http.StatusNoContent)
++	requireStatus(t, reader.post(action, readerPost(f.postID)), http.StatusNoContent)
++	progress, err := store.readingProgress(ctx, f.reader, f.topicID)
++	if err != nil || progress.ID != second || progress.Number != 2 {
++		t.Fatalf("progress moved backwards: %+v, %v", progress, err)
++	}
++	content := reader.request(http.MethodGet, topic, nil, nil).Body.String()
++	if !strings.Contains(content, fmt.Sprintf(`href="%s?page=1#post-%d"`, topic, second)) || strings.Count(content, "Resume reading") != 1 {
++		t.Fatal("returning reader did not get one resume link to the saved post")
++	}
++	if content := writer.request(http.MethodGet, topic, nil, nil).Body.String(); strings.Contains(content, "Resume reading") {
++		t.Fatal("another member saw the reader's progress")
++	}
++	if _, err := store.RemovePost(ctx, f.owner.ID, second, 0, false); err != nil {
++		t.Fatal(err)
++	}
++	requireStatus(t, reader.post(action, readerPost(second)), http.StatusNotFound)
++	progress, err = store.readingProgress(ctx, f.reader, f.topicID)
++	if err != nil || progress.ID != f.postID {
++		t.Fatalf("removed post should fall back to the previous visible post: %+v, %v", progress, err)
++	}
++	if _, err := store.db.Exec(`DELETE FROM board_members WHERE user_id=? AND board_id=?`, f.reader.ID, f.boardID); err != nil {
++		t.Fatal(err)
++	}
++	if _, err := store.readingProgress(ctx, f.reader, f.topicID); !errors.Is(err, sql.ErrNoRows) {
++		t.Fatal("revoked board access still exposes progress", err)
++	}
++}
++
++func TestReadingProgressConcurrentUpdatesAndAccountDeletion(t *testing.T) {
++	f := privateBoardFixture(t)
++	store := f.app.store
++	ctx := t.Context()
++	ids := make([]int64, 6)
++	for i := range ids {
++		id, _, err := store.Reply(ctx, f.topicID, f.writer.ID, "Another post")
++		if err != nil {
++			t.Fatal(err)
++		}
++		ids[i] = id
++	}
++	var tasks sync.WaitGroup
++	for _, id := range ids {
++		tasks.Go(func() {
++			if err := store.saveReadingProgress(ctx, f.reader, f.topicID, id); err != nil {
++				t.Error(err)
++			}
++		})
++	}
++	tasks.Wait()
++	progress, err := store.readingProgress(ctx, f.reader, f.topicID)
++	if err != nil || progress.ID != ids[len(ids)-1] {
++		t.Fatalf("concurrent updates did not keep the furthest post: %+v, %v", progress, err)
++	}
++	account, hash, err := store.Credentials(ctx, "reader")
++	if err != nil {
++		t.Fatal(err)
++	}
++	if err := store.DeleteAccount(ctx, account.ID, account.Username, hash); err != nil {
++		t.Fatal(err)
++	}
++	if err := store.saveReadingProgress(ctx, f.reader, f.topicID, ids[0]); !errors.Is(err, sql.ErrNoRows) {
++		t.Fatalf("an in-flight save recreated a deleted account's reading position: %v", err)
++	}
++	var count int
++	if err := store.db.QueryRow(`SELECT count(*) FROM reading_progress WHERE user_id=?`, f.reader.ID).Scan(&count); err != nil || count != 0 {
++		t.Fatalf("deleted account retained a reading position: count=%d, %v", count, err)
++	}
++}
++
++func TestReadingProgressMigrationKeepsExistingBookmarks(t *testing.T) {
++	path := filepath.Join(t.TempDir(), "witmoot.db")
++	old, err := sql.Open("sqlite", path)
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer old.Close()
++	for i, name := range migrationFiles[:len(migrationFiles)-1] {
++		body, err := migrations.ReadFile("migrations/" + name)
++		if err != nil {
++			t.Fatal(err)
++		}
++		if _, err := old.Exec(string(body) + fmt.Sprintf("; PRAGMA user_version=%d", i+1)); err != nil {
++			t.Fatal(err)
++		}
++	}
++	if _, err := old.Exec(`INSERT INTO users(id,username,password_hash,role,created_at) VALUES(1,'reader','hash','member',1);
++		INSERT INTO topics(id,board_id,author_id,title,created_at,updated_at,audience) VALUES(1,1,1,'Kept conversation',1,1,'members');
++		INSERT INTO posts(id,topic_id,author_id,body,created_at) VALUES(1,1,1,'Kept message',1);
++		INSERT INTO reading_bookmarks VALUES(1,1,1,1)`); err != nil {
++		t.Fatal(err)
++	}
++	if err := old.Close(); err != nil {
++		t.Fatal(err)
++	}
++	migrated, err := OpenStore(path)
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer closeTest(t, migrated)
++	user := &User{ID: 1, Role: "member"}
++	if post, err := migrated.bookmark(t.Context(), user, 1); err != nil || post.ID != 1 {
++		t.Fatalf("existing bookmark changed during migration: %+v, %v", post, err)
++	}
++	if err := migrated.saveReadingProgress(t.Context(), user, 1, 1); err != nil {
++		t.Fatal(err)
++	}
++	if _, err := migrated.db.Exec(`INSERT INTO reading_progress(user_id,topic_id,post_id) VALUES(99999,1,1)`); err == nil {
++		t.Fatal("reading progress allows rows for nonexistent users")
++	}
++}
+diff --git a/internal/forum/static/reading-progress.js b/internal/forum/static/reading-progress.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..55002bbec0c290f4e7064e7ce2d57ebd8f3d08f1
+--- /dev/null
++++ b/internal/forum/static/reading-progress.js
+@@ -0,0 +1,89 @@
++// SPDX-License-Identifier: AGPL-3.0-or-later
++
++(() => {
++	let tracker;
++
++	function readingPost(posts) {
++		const height = window.innerHeight;
++		const readingLine = Math.min(height * .42, 360);
++		let match;
++		let nearest = Infinity;
++		for (const post of posts) {
++			const rect = post.getBoundingClientRect();
++			const visible = Math.min(rect.bottom, height) - Math.max(rect.top, 0);
++			if (visible < Math.min(48, rect.height / 2) || rect.height === 0) continue;
++			const distance = Math.max(rect.top - readingLine, readingLine - rect.bottom, 0);
++			if (distance >= nearest) continue;
++			match = post;
++			nearest = distance;
++		}
++		return match;
++	}
++
++	function track(root) {
++		const events = new AbortController();
++		const { signal } = events;
++		const posts = root.querySelectorAll('[data-reading-post]');
++		let saved = BigInt(root.dataset.readThrough);
++		let sending = 0n;
++		let candidate;
++		let timer;
++		let frame;
++
++		function remember(id) {
++			sending = id;
++			fetch(root.dataset.readingPosition, {
++				method: 'POST', keepalive: true, credentials: 'same-origin',
++				body: new URLSearchParams({ csrf: root.dataset.readingCsrf, post: String(id) }),
++			}).then((response) => {
++				if (response.status !== 204) throw new Error('Reading position was not saved');
++				if (id > saved) saved = id;
++			}).catch(() => { candidate = undefined; }).finally(() => {
++				if (sending === id) sending = 0n;
++			});
++		}
++
++		function scan() {
++			frame = undefined;
++			const post = document.hidden ? undefined : readingPost(posts);
++			if (candidate === post) return;
++			candidate = post;
++			clearTimeout(timer);
++			if (!post || post.dataset.readingNumber === '1') return;
++			const id = BigInt(post.dataset.readingPost);
++			if (id <= saved || id <= sending) return;
++			timer = setTimeout(() => {
++				if (root.isConnected && !document.hidden && readingPost(posts) === post && id > saved && id > sending) remember(id);
++			}, 1000);
++		}
++
++		function schedule() {
++			if (frame === undefined) frame = requestAnimationFrame(scan);
++		}
++
++		window.addEventListener('scroll', schedule, { passive: true, signal });
++		window.addEventListener('resize', schedule, { signal });
++		document.addEventListener('visibilitychange', () => {
++			clearTimeout(timer);
++			candidate = undefined;
++			if (!document.hidden) schedule();
++		}, { signal });
++		root.addEventListener('load', schedule, { capture: true, signal });
++		schedule();
++		return { root, stop() {
++			events.abort();
++			clearTimeout(timer);
++			cancelAnimationFrame(frame);
++		} };
++	}
++
++	function update() {
++		const root = document.querySelector('[data-reading-position]');
++		if (tracker?.root === root) return;
++		tracker?.stop();
++		tracker = root ? track(root) : undefined;
++	}
++
++	document.addEventListener('DOMContentLoaded', update);
++	document.addEventListener('htmx:afterSettle', update);
++})();
+diff --git a/internal/forum/templates/bookmarks.html b/internal/forum/templates/bookmarks.html
+index 9a030b3fab9864818dec86611c734cb2bc3ea21b..8c840a9b37baa6aca1a2d5b42d5d1489e6494497 100644
+--- a/internal/forum/templates/bookmarks.html
++++ b/internal/forum/templates/bookmarks.html
+@@ -11,7 +11,7 @@
+ 		<button type="submit" class="button secondary">Remove bookmark</button>
+ 	</form>
+ </article>
+-{{else}}<p>Use Bookmark here on a post to save your place.</p>{{end}}
++{{else}}<p>Saved bookmarks appear here. Conversations remember your place as you read.</p>{{end}}
+ </section>
+ {{template "pager" .}}
+ {{end}}
+diff --git a/internal/forum/templates/conversations.html b/internal/forum/templates/conversations.html
+index 7f1b262e3441a50c4d7bcee22dee239ed37fb3c6..d55d1d2b10cf3c273083e6583c870ac997eafd8d 100644
+--- a/internal/forum/templates/conversations.html
++++ b/internal/forum/templates/conversations.html
+@@ -27,7 +27,7 @@
+ {{if .Topic.BoardArchived}}{{template "archive-notice" .}}{{end}}
+ {{template "pager" .}}
+ {{if .ResumeURL}}<p><a href="{{.ResumeURL}}" hx-boost="false">Resume reading</a></p>{{end}}
+-<div class="posts">{{range .Posts}}<article class="post paper" id="post-{{.ID}}"><aside class="post-author">{{if .HasAvatar}}<picture class="avatar-picture"><source media="(prefers-reduced-motion: reduce)" srcset="/avatars/{{.AuthorID}}?still=1"><img class="avatar" src="/avatars/{{.AuthorID}}" alt="" loading="lazy"></picture>{{else}}<span class="avatar" aria-hidden="true">{{initial .Author}}</span>{{end}}<strong><a href="/members/{{.AuthorID}}">{{.Author}}</a></strong>{{if .JoinedAt}}<span>Here since {{$.Date .JoinedAt}}</span>{{end}}</aside><div class="post-content"><header><div><time datetime="{{iso .CreatedAt}}">{{$.Stamp .CreatedAt}}</time>{{if .EditedAt}}<span class="edited">Edited <time datetime="{{iso .EditedAt}}">{{$.Stamp .EditedAt}}</time></span>{{end}}</div>{{if .CanEdit}}<a href="/posts/{{.ID}}/edit" aria-label="Edit post {{.Number}}">Edit</a>{{end}}{{if $.User}}{{if and (eq $.User.Role "owner") (not .Removed)}}<a href="/posts/{{.ID}}/remove" aria-label="Remove post {{.Number}}">Remove</a>{{end}}{{end}}<a href="#post-{{.ID}}" aria-label="Post {{.Number}}" hx-boost="false">#{{.Number}}</a></header>{{template "message-content" .}}{{if and $.User (not .Removed)}}<form action="/posts/{{.ID}}/bookmark" method="post" hx-boost="false">{{template "csrf" $}}<button type="submit" class="button secondary">Bookmark here</button></form>{{end}}</div></article>{{else}}<p class="paper">There are no posts on this page.</p>{{end}}</div>
++<div class="posts"{{if .User}} data-reading-position="/topics/{{.Topic.ID}}/reading-position" data-reading-csrf="{{.CSRF}}" data-read-through="{{.ReadThroughID}}"{{end}}>{{range .Posts}}<article class="post paper" id="post-{{.ID}}"{{if not .Removed}} data-reading-post="{{.ID}}" data-reading-number="{{.Number}}"{{end}}><aside class="post-author">{{if .HasAvatar}}<picture class="avatar-picture"><source media="(prefers-reduced-motion: reduce)" srcset="/avatars/{{.AuthorID}}?still=1"><img class="avatar" src="/avatars/{{.AuthorID}}" alt="" loading="lazy"></picture>{{else}}<span class="avatar" aria-hidden="true">{{initial .Author}}</span>{{end}}<strong><a href="/members/{{.AuthorID}}">{{.Author}}</a></strong>{{if .JoinedAt}}<span>Here since {{$.Date .JoinedAt}}</span>{{end}}</aside><div class="post-content"><header><div><time datetime="{{iso .CreatedAt}}">{{$.Stamp .CreatedAt}}</time>{{if .EditedAt}}<span class="edited">Edited <time datetime="{{iso .EditedAt}}">{{$.Stamp .EditedAt}}</time></span>{{end}}</div>{{if .CanEdit}}<a href="/posts/{{.ID}}/edit" aria-label="Edit post {{.Number}}">Edit</a>{{end}}{{if $.User}}{{if and (eq $.User.Role "owner") (not .Removed)}}<a href="/posts/{{.ID}}/remove" aria-label="Remove post {{.Number}}">Remove</a>{{end}}{{end}}<a href="#post-{{.ID}}" aria-label="Post {{.Number}}" hx-boost="false">#{{.Number}}</a></header>{{template "message-content" .}}</div></article>{{else}}<p class="paper">There are no posts on this page.</p>{{end}}</div>
+ {{template "pager" .}}
+ {{if .CanPost}}<section class="paper reply-box" id="reply"><h2>Join the conversation</h2><p class="audience-note">Who can read your reply: <strong>{{.Topic.AudienceLabel}}</strong>.</p>{{template "error" .}}<form action="{{returnLink (printf "/topics/%d/replies" .Topic.ID) .ReadingBack}}" method="post" enctype="multipart/form-data" hx-encoding="multipart/form-data" hx-disabled-elt="find button[type='submit']" hx-sync="this:drop">{{template "csrf" .}}<input type="hidden" name="return_to" value="{{.DiscussionReturn}}"><label for="body">Your reply</label><textarea id="body" name="body" rows="5" maxlength="20000" required placeholder="Write your reply">{{.BodyInput}}</textarea>{{template "image-fields" .}}<div class="form-footer"><span class="muted">Line breaks are kept.</span><button type="submit">Post reply</button></div></form></section>{{else if .Topic.BoardArchived}}{{else if .User}}<p class="paper audience-note">You have read-only access to this board.</p>{{else}}<section class="paper reply-box"><h2>Join the conversation</h2><p><a href="/login">Sign in to reply</a> or <a href="/join">create an account</a>.</p></section>{{end}}
+ {{end}}
+diff --git a/internal/forum/templates/layout.html b/internal/forum/templates/layout.html
+index 2d8f69122d9be19d2cfd1100322ced655ec15c53..b8c90e5d0829bceacbe5bbdec1d21277a5b58e67 100644
+--- a/internal/forum/templates/layout.html
++++ b/internal/forum/templates/layout.html
+@@ -15,6 +15,7 @@
+ 	<script src="/static/htmx.min.js" defer></script>
+ 	<script src="/static/comfyware/timezone.js" defer></script>
+ 	<script src="/static/app.js" defer></script>
++	<script src="/static/reading-progress.js" defer></script>
+ 	<script src="/static/comfyware/suite.js"></script>
+ </head>
+ <body hx-boost="true" hx-history="false">
+diff --git a/internal/forum/web.go b/internal/forum/web.go
+index 50cda4250689ad1a040b96474ad0a8fa53ae8d61..89265a002eb7eb55b4cebccaaa8649ea23e148af 100644
+--- a/internal/forum/web.go
++++ b/internal/forum/web.go
+@@ -84,6 +84,7 @@ type stateKey struct{}
+ type Page struct {
+ 	Bookmarks       []readingBookmark
+ 	ResumeURL       string
++	ReadThroughID   int64
+ 	FactorEnabled   bool
+ 	FactorContent   template.HTML
+ 	TimezoneControl displaytime.Preference
+@@ -276,6 +277,7 @@ func New(store *Store, config Config) (*App, error) {
+ 	mux.HandleFunc("POST /boards/{id}/new", a.private(a.createTopic))
+ 	mux.HandleFunc("GET /bookmarks", a.private(a.showBookmarks))
+ 	mux.HandleFunc("POST /posts/{id}/bookmark", a.private(a.saveReadingPlace))
++	mux.HandleFunc("POST /topics/{id}/reading-position", a.private(a.rememberReadingPosition))
+ 	mux.HandleFunc("POST /topics/{id}/bookmark/remove", a.private(a.removeReadingPlace))
+ 	mux.HandleFunc("GET /topics/{id}", a.readable(a.topic))
+ 	mux.HandleFunc("POST /topics/{id}/replies", a.private(a.reply))
+@@ -802,10 +804,21 @@ func (a *App) showTopic(w http.ResponseWriter, r *http.Request, status int, mess
+ 	}
+ 	a.postReferences(posts)
+ 	p := Page{View: "topic", Title: topic.Title, Topic: topic, Posts: posts, Error: message, BodyInput: body}
+-	p.ResumeURL, err = a.resumeLink(r, topic.ID)
+-	if err != nil {
+-		a.serverError(w, r, err)
+-		return
++	if reader := state(r).User; reader != nil {
++		post, err := a.store.readingProgress(r.Context(), reader, topic.ID)
++		switch {
++		case err == nil:
++			p.ReadThroughID, p.ResumeURL = post.ID, post.URL()
++		case errors.Is(err, sql.ErrNoRows):
++			p.ResumeURL, err = a.resumeLink(r, topic.ID)
++			if err != nil {
++				a.serverError(w, r, err)
++				return
++			}
++		default:
++			a.serverError(w, r, err)
++			return
++		}
+ 	}
+ 	pagination(r, &p, page, more)
+ 	a.render(w, r, status, p)
+diff --git a/scripts/browser/check.mjs b/scripts/browser/check.mjs
+index b53a453a85794aeccf9ec0b04e93247e40eb9ada..e9ca5cf61b904933999f6d45004d26a6fd0932a4 100644
+--- a/scripts/browser/check.mjs
++++ b/scripts/browser/check.mjs
+@@ -69,6 +69,29 @@ async function flow(javaScriptEnabled) {
+ 	await page.waitForURL(/#post-/);
+ 	assert.equal(await page.locator('.post').count(), 2);
+ 	assert.match(await page.locator('.post-body').last().innerText(), /bring bread/);
++	assert.equal(await page.getByText('Bookmark here', { exact: true }).count(), 0);
++	assert.equal(await page.locator('.post form[action$="/bookmark"]').count(), 0);
++	const resume = page.getByRole('link', { name: 'Resume reading', exact: true });
++	if (javaScriptEnabled) {
++		// Put the second post on the reading line and return to the thread after it is saved.
++		await page.setViewportSize({ width: 1100, height: 480 });
++		await page.goto(topicURL);
++		const secondPost = page.locator('.post').last();
++		const anchor = await secondPost.getAttribute('id');
++		if (await resume.count() === 0) {
++			const saved = page.waitForResponse(response => response.url() === `${topicURL}/reading-position` && response.status() === 204);
++			await secondPost.evaluate(post => scrollTo(0, post.getBoundingClientRect().top + scrollY - innerHeight * .42 + 10));
++			await saved;
++		}
++		await page.setViewportSize({ width: 1280, height: 900 });
++		await page.goto(topicURL);
++		assert.equal(await resume.getAttribute('href'), new URL(topicURL).pathname + `?page=1#${anchor}`);
++		await act(resume, 'click');
++		await page.waitForURL(`${topicURL}?page=1#${anchor}`);
++		if (process.env.WITMOOT_SCREENSHOT_DIR) await page.screenshot({ path: join(process.env.WITMOOT_SCREENSHOT_DIR, 'thread-resume.png') });
++	} else {
++		assert.equal(await resume.count(), 0);
++	}
+ 	await act(page.getByRole('link', { name: 'Recent', exact: true }), 'click');
+ 	await page.getByRole('heading', { name: 'Recent posts', exact: true }).waitFor();
+ 	const feedPosts = page.locator('.recent-post').filter({ has: page.getByRole('heading', { name: title, exact: true }) });
+diff --git a/scripts/mutations/recent.json b/scripts/mutations/recent.json
+index 4f917fa19ecb32d35056324bb18d665462e606e7..c973e7667648a299f5d843262b17280f3f733d72 100644
+--- a/scripts/mutations/recent.json
++++ b/scripts/mutations/recent.json
+@@ -1,4 +1,12 @@
+ [
++  {
++    "name": "reading progress cannot move backwards",
++    "file": "internal/forum/reading_progress.go",
++    "before": "post_id=max(reading_progress.post_id,excluded.post_id)",
++    "after": "post_id=excluded.post_id",
++    "package": "./internal/forum",
++    "run": "^TestReadingProgressIsPrivateAndMonotonic$"
++  },
+   {
+     "name": "Recent links preserve the originating row",
+     "file": "internal/forum/reading_position.go",
