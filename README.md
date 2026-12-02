@@ -173,6 +173,19 @@ until you configure them, and accounts stay separate. See the suite guides for
 
 ### Start page and shared sign-in
 
+ComfySSO requires Go 1.27.4 or newer to build Dex with the
+[HTTP security fixes](https://go.dev/doc/devel/release#go1.27.4). If Go 1.27.4
+is still marked testing on your stable amd64 system, add this line to
+`/etc/portage/package.accept_keywords` or to a file in that directory (for
+example, `/etc/portage/package.accept_keywords/comfysso-go`):
+
+```text
+=dev-lang/go-1.27.4 ~amd64
+```
+
+Use `~arm64` on arm64. The rule accepts the testing keyword for that Go
+version only. Your package manager can then install Go as a build dependency.
+
 Install either package with Portage:
 
 ```sh

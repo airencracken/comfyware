@@ -8,12 +8,16 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def validate_toolchain(text):
+def minimum_go_version(text):
     text = "\n".join(line.split("#", 1)[0] for line in text.splitlines())
     dependencies = re.findall(r'^BDEPEND\+?="([^"]*)"', text, re.MULTILINE)
     versions = re.findall(r'(?<!\S)>=dev-lang/go-(\d+)\.(\d+)(?:\.(\d+))?(?=\s|$)',
                           "\n".join(dependencies))
-    if not versions or max(tuple(int(n or 0) for n in version) for version in versions) < (1, 26, 11):
+    return max((tuple(int(n or 0) for n in version) for version in versions), default=(0, 0, 0))
+
+
+def validate_toolchain(text):
+    if minimum_go_version(text) < (1, 26, 11):
         raise ValueError("source builds require Go 1.26.11 or a newer patched release")
 
 
@@ -64,6 +68,17 @@ class ToolchainTests(unittest.TestCase):
     def test_supported_patch_releases(self):
         for version in ("1.26.11", "1.26.12", "1.27.4"):
             validate_toolchain('BDEPEND+="\n>=dev-lang/go-' + version + '\n"')
+
+    def test_comfysso_go_dependency_matches_documented_keyword(self):
+        recipes = sorted((ROOT / "www-apps" / "comfysso").glob("*.ebuild"))
+        self.assertTrue(recipes)
+        readme = (ROOT / "README.md").read_text()
+        for recipe in recipes:
+            with self.subTest(recipe=recipe.name):
+                minimum = minimum_go_version(recipe.read_text())
+                self.assertGreaterEqual(minimum, (1, 27, 4))
+                version = ".".join(map(str, minimum))
+                self.assertIn(f"=dev-lang/go-{version} ~amd64", readme.splitlines())
 
 
 if __name__ == "__main__":
