@@ -31,6 +31,9 @@ mkdir -p "$ED" "$T" "$work/source" || exit 1
 examples=contrib
 case "$PN" in folkweave|tidings|overlook|comfysso) examples=deploy ;; esac
 cp -R "$source_dir/$examples" "$work/source/" || exit 1
+if [[ $PN == overlook && -f $source_dir/docs/overlook.1 ]]; then
+	install -Dm0644 "$source_dir/docs/overlook.1" "$work/source/docs/overlook.1" || exit 1
+fi
 cd "$work/source" || exit 1
 printf '#!/bin/sh\nexit 0\n' > "$PN" || exit 1
 chmod 0755 "$PN" || exit 1
@@ -49,6 +52,7 @@ dodoc() {
 	fi
 }
 docinto() { :; }
+doman() { install -Dm0644 "$1" "$ED/usr/share/man/man1/$(basename "$1")" || die; }
 docompress() {
 	[[ $1 == -x ]] || die 'docompress without -x is unexpected here'
 	shift
@@ -79,6 +83,9 @@ if [[ " ${IUSE:-} " == *" bubblewrap "* ]]; then
 	[[ " $RDEPEND " == *'bubblewrap? ( >=sys-apps/bubblewrap-0.8[-suid(-)] )'* ]] || fail 'Optional Bubblewrap dependency must be at least 0.8 and reject setuid builds.'
 fi
 src_install || fail "$PF src_install failed."
+if [[ $PN == overlook && -f docs/overlook.1 ]]; then
+	cmp docs/overlook.1 "$ED/usr/share/man/man1/overlook.1" || fail 'Overlook manual is missing or altered.'
+fi
 if [[ $PN == songstead && " ${IUSE:-} " == *" bubblewrap "* ]]; then
 	[[ -e $work/sandbox-dropin ]] || fail 'Songstead sandbox drop-in is missing.'
 fi
