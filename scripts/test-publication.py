@@ -29,13 +29,13 @@ class PublicationTests(unittest.TestCase):
         self.binary = self.work / "bin"
         self.binary.mkdir()
 
-    def run_bundle(self, script, app="imvault", workspace="auto", helper=None):
+    def run_bundle(self, script, app="imvault", workspace="auto", helper=None, extra=()):
         go = self.binary / "go"
         go.write_text("#!/bin/sh\n" + script)
         go.chmod(0o755)
         result = subprocess.run(
             ["bash", str(helper or ROOT / "scripts/make-deps.sh"), app, "1.2.3",
-             str(self.archive), str(self.output)],
+             str(self.archive), str(self.output), *extra],
             env={**os.environ, "PATH": f"{self.binary}:{os.environ['PATH']}",
                  "PUBLICATION_TARGET": str(self.target), "GOWORK": workspace},
             capture_output=True, timeout=10,
@@ -51,7 +51,7 @@ class PublicationTests(unittest.TestCase):
 mkdir -p "$GOMODCACHE" || exit 1
 printf '%s\\n' "$2" > "$GOMODCACHE/$2" || exit 1
 '''
-        for app in ("imvault", "witmoot", "songstead", "folkweave", "tidings"):
+        for app in ("imvault", "witmoot", "songstead", "folkweave", "tidings", "overlook"):
             for workspace in ("auto", str(self.work / "unpublished sibling/go.work")):
                 with self.subTest(app=app, workspace=workspace):
                     self.target = self.output / f"{app}-1.2.3-deps.tar.xz"
@@ -70,6 +70,24 @@ printf '%s\\n' "$2" > "$GOMODCACHE/$2" || exit 1
         self.assertNotEqual(result.returncode, 0, "Workspace isolation mutation survived")
         self.assertIn(b"Development workspace reached Go", result.stderr)
         self.assertEqual(list(self.output.iterdir()), [])
+
+    def test_comfysso_bundle_includes_both_modules_or_publishes_nothing(self):
+        self.target = self.output / "comfysso-1.2.3-deps.tar.xz"
+        self.assertNotEqual(self.run_bundle("exit 0", app="comfysso").returncode, 0)
+        broken = self.run_bundle('''
+mkdir -p "$GOMODCACHE" || exit 1
+test "${PWD##*/}" != dex
+''', app="comfysso", extra=[str(self.archive)])
+        self.assertNotEqual(broken.returncode, 0)
+        self.assertEqual(list(self.output.iterdir()), [])
+        good = self.run_bundle('''
+mkdir -p "$GOMODCACHE" || exit 1
+printf '%s\\n' "$2" > "$GOMODCACHE/${PWD##*/}-$2"
+''', app="comfysso", extra=[str(self.archive)])
+        self.assertEqual(good.returncode, 0, good.stderr.decode())
+        with tarfile.open(self.target, "r:xz") as tar:
+            for module in ("source", "dex"):
+                self.assertIn(f"go-mod/{module}-verify", tar.getnames())
 
     def test_publication_does_not_replace_a_concurrent_output(self):
         result = self.run_bundle('''

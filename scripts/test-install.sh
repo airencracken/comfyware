@@ -9,7 +9,7 @@ source_dir=$(realpath "$2") || exit 1
 PF=$(basename "$ebuild" .ebuild)
 # Staged release recipes live outside www-apps, so use the recipe's filename.
 PN=${PF%%-[0-9]*}
-case "$PN" in imvault|witmoot|songstead|folkweave|tidings) ;; *) fail 'Expected a Comfyware application ebuild.' ;; esac
+case "$PN" in imvault|witmoot|songstead|folkweave|tidings|overlook|comfysso) ;; *) fail 'Expected a Comfyware application ebuild.' ;; esac
 # The sourced ebuild reads these Portage variables.
 # shellcheck disable=SC2034
 {
@@ -29,15 +29,19 @@ T="$work/temp"
 WORKDIR="$work"
 mkdir -p "$ED" "$T" "$work/source" || exit 1
 examples=contrib
-case "$PN" in folkweave|tidings) examples=deploy ;; esac
+case "$PN" in folkweave|tidings|overlook|comfysso) examples=deploy ;; esac
 cp -R "$source_dir/$examples" "$work/source/" || exit 1
 cd "$work/source" || exit 1
 printf '#!/bin/sh\nexit 0\n' > "$PN" || exit 1
 chmod 0755 "$PN" || exit 1
+if [[ $PN == comfysso ]]; then
+	cp "$PN" comfysso-dex || exit 1
+fi
 
 die() { fail "src_install failed${1:+: $*}"; }
 inherit() { :; }
 einstalldocs() { :; }
+newdoc() { [[ $PN == comfysso && $2 == DEX-LICENSE ]] || die "Unexpected newdoc call"; }
 dodoc() {
 	if [[ $PN == songstead && "$*" == *songstead-sandbox.conf* ]]; then
 		grep -qx 'ExecStart=/usr/bin/songstead sandbox' "$1" || die 'Sandbox drop-in executable is incorrect.'
@@ -57,7 +61,12 @@ insinto() { install_dir=$1; }
 newins() { install -Dm0644 "$1" "$ED$install_dir/$2" || die; }
 newinitd() { install -Dm0755 "$1" "$ED/etc/init.d/$2" || die; }
 newconfd() { install -Dm0644 "$1" "$ED/etc/conf.d/$2" || die; }
-dobin() { install -Dm0755 "$1" "$ED/usr/bin/$(basename "$1")" || die; }
+dobin() {
+	local binary
+	for binary in "$@"; do
+		install -Dm0755 "$binary" "$ED/usr/bin/$(basename "$binary")" || die
+	done
+}
 keepdir() { mkdir -p "$ED$1" || die; }
 fperms() { chmod "$1" "$ED$2" || die; }
 systemd_dounit() { install -Dm0644 "$1" "$ED/usr/lib/systemd/system/$(basename "$1")" || die; }
@@ -75,15 +84,23 @@ if [[ $PN == songstead && " ${IUSE:-} " == *" bubblewrap "* ]]; then
 fi
 cmp "$examples/logrotate/$PN" "$ED/etc/logrotate.d/$PN" || fail 'Packaged logrotate rule is missing or altered.'
 [[ $(stat -c %a "$ED/etc/logrotate.d/$PN") == 644 ]] || fail 'Logrotate rule is not mode 0644.'
-[[ -x $ED/etc/init.d/$PN && -s $ED/etc/conf.d/$PN ]] || fail 'OpenRC service or settings are missing.'
-[[ $(stat -c %a "$ED/etc/conf.d/$PN") == 600 ]] || fail "OpenRC configuration must be mode 0600 to protect credentials."
+[[ -x $ED/etc/init.d/$PN ]] || fail 'OpenRC service is missing.'
+if [[ $PN != comfysso ]]; then
+	[[ -s $ED/etc/conf.d/$PN ]] || fail 'OpenRC settings are missing.'
+	[[ $(stat -c %a "$ED/etc/conf.d/$PN") == 600 ]] || fail 'OpenRC configuration must be mode 0600 to protect credentials.'
+fi
 # The init script must start the packaged binary, whatever upstream's
 # source-install default is.
 initd="$ED/etc/init.d/$PN"
 grep -q '/usr/local/bin' "$initd" && fail 'OpenRC service still refers to /usr/local/bin.'
 case "$PN" in
-folkweave|tidings)
+folkweave|tidings|overlook)
  grep -qx "command=\"/usr/bin/$PN\"" "$initd" || fail 'OpenRC service does not use /usr/bin.'
+ ;;
+comfysso)
+ grep -qx 'command="/usr/bin/comfysso-dex"' "$initd" || fail 'OpenRC must start the bundled Dex binary.'
+ grep -qx 'export DEX_SESSIONS_ENABLED=true' "$initd" || fail 'OpenRC must enable shared sessions.'
+ [[ -x $ED/usr/bin/comfysso-dex ]] || fail 'Bundled Dex binary is missing.'
  ;;
 *)
 grep -Eq "^: \"\\\$\{[A-Z]+_BIN:=/usr/bin/$PN\}\"$" "$initd" || fail 'OpenRC service does not default to /usr/bin.'
@@ -92,14 +109,19 @@ esac
 [[ -x $ED/usr/bin/$PN ]] || fail 'Executable is missing from /usr/bin.'
 [[ -d $ED/var/lib/$PN && $(stat -c %a "$ED/var/lib/$PN") == 700 ]] || fail 'Application data directory must be mode 0700.'
 env_file="$ED/etc/$PN/$PN.env"
-[[ -s $env_file ]] || fail 'systemd environment file is missing.'
-case $(stat -c %a "$env_file") in
-600|640) ;;
-*) fail 'systemd environment file must not be world-readable; it can hold SMTP credentials.' ;;
-esac
+if [[ $PN != comfysso ]]; then
+	[[ -s $env_file ]] || fail 'systemd environment file is missing.'
+	case $(stat -c %a "$env_file") in
+	600|640) ;;
+	*) fail 'systemd environment file must not be world-readable; it can hold credentials.' ;;
+	esac
+fi
 grep -qx "/usr/share/doc/$PF/examples" "$work/docompress-skip" 2>/dev/null || fail 'Proxy examples would be installed compressed.'
 unit="$ED/usr/lib/systemd/system/$PN.service"
-if [[ $PN == songstead || $PN == folkweave || $PN == tidings ]]; then
+if [[ $PN == comfysso ]]; then
+ grep -qx 'ExecStart=/usr/bin/comfysso-dex serve dex.json' "$unit" || fail 'systemd must start Dex with the private config.'
+ grep -qx 'Environment=DEX_SESSIONS_ENABLED=true' "$unit" || fail 'systemd must enable shared sessions.'
+elif [[ $PN == songstead || $PN == folkweave || $PN == tidings ]]; then
  grep -qx "ExecStart=/usr/bin/$PN serve" "$unit" || fail 'Application systemd command is incorrect.'
 else
 grep -Eq "^ExecStart=(\"/usr/bin/$PN\"|/usr/bin/$PN)$" "$unit" || fail 'systemd executable is not under /usr/bin.'

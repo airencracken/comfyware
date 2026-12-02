@@ -11,7 +11,10 @@ import sys
 from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
-APPS = ("folkweave", "imvault", "songstead", "tidings", "witmoot")
+HOUSEHOLD_APPS = ("folkweave", "imvault", "songstead", "tidings", "witmoot")
+APP_GUIDES = {app: ("deployment.md", "automatic-backups.md", "suite.md") for app in HOUSEHOLD_APPS}
+APP_GUIDES.update(overlook=("deployment.md",), comfysso=("deployment.md",))
+APPS = tuple(APP_GUIDES)
 PUBLIC_PROJECTS = (*APPS, "comfylib")
 NAMES = set(PUBLIC_PROJECTS) | {"comfylib/oidc", "arise"}
 VERSION = re.compile(r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\Z")
@@ -35,8 +38,7 @@ def validate(value, root):
         raise ValueError("Invalid release catalog schema")
     releases = versions(value["releases"], NAMES, "Overlay release catalog")
     readme = (root / "README.md").read_text()
-    guides = ("deployment.md", "automatic-backups.md", "suite.md")
-    for app in APPS:
+    for app, guides in APP_GUIDES.items():
         recipes = [path for path in (root / "www-apps" / app).glob(app + "-*.ebuild")
                    if not path.name.endswith("-9999.ebuild")]
         published = [path.stem.removeprefix(app + "-").split("-r")[0] for path in recipes]

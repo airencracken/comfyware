@@ -38,7 +38,7 @@ class ManifestTests(unittest.TestCase):
                          "A root directory would be treated as an unknown package category")
 
     def test_release_recipes_have_exact_distfiles(self):
-        for app in ("imvault", "witmoot", "songstead", "folkweave", "tidings"):
+        for app in ("imvault", "witmoot", "songstead", "folkweave", "tidings", "overlook", "comfysso"):
             with self.subTest(app=app):
                 package = ROOT / "www-apps" / app
                 expected = set()
@@ -50,6 +50,11 @@ class ManifestTests(unittest.TestCase):
                     version = version.split("-r", 1)[0]
                     expected.update((f"{app}-{version}-deps.tar.xz",
                                      f"{app}_{version}_source.tar.gz"))
+                    if app == "comfysso":
+                        dex = re.findall(r"https://github\.com/dexidp/dex/archive/[0-9a-f]{40}\.tar\.gz -> (dex-[\w.-]+\.tar\.gz)",
+                                         recipe.read_text())
+                        self.assertEqual(len(dex), 1)
+                        expected.add(dex[0])
                 self.assertEqual(validate_manifest((package / "Manifest").read_text().splitlines(), expected), [])
 
     def test_mutations_are_rejected(self):

@@ -362,7 +362,7 @@ def readme_errors(readme, newest):
 
 
 # The family's canonical order, as the website lists the apps.
-CANONICAL_APPS = ("imvault", "witmoot", "songstead", "folkweave", "tidings")
+CANONICAL_APPS = ("imvault", "witmoot", "songstead", "folkweave", "tidings", "overlook", "comfysso")
 # User steps first, maintainer tooling and side projects last.
 README_ORDER = ("Add the overlay", "Install", "Update", "Maintain", "Coordinated releases", "Also made here")
 

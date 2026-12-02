@@ -8,6 +8,8 @@
     "witmoot": "0.26.2",
     "comfylib": "0.10.0",
     "comfylib/oidc": "0.1.0",
-    "arise": "0.0.60"
+    "arise": "0.0.60",
+    "overlook": "0.1.0",
+    "comfysso": "0.1.0"
   }
 }

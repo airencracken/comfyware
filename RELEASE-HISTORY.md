@@ -3,6 +3,12 @@
 Notes from past overlay releases. Each app's own release notes are the full
 record.
 
+## Overlook and ComfySSO
+
+The first Overlook and ComfySSO releases include OpenRC and systemd services.
+The Gentoo packages build from source with verified offline dependency bundles.
+ComfySSO builds Dex 2.46.1 from its pinned source and uses SQLite for issuer state.
+
 ## Reading data, account exports, and browse controls
 
 Imvault 0.26.2, Witmoot 0.24.2, Songstead 0.17.3, Folkweave 0.7.3 and

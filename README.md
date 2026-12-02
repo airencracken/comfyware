@@ -10,10 +10,13 @@ and small communities.
 | `www-apps/songstead` | `0.19.3` | [Songstead](https://github.com/airencracken/songstead): music recommendations |
 | `www-apps/folkweave` | `0.12.1` | [Folkweave](https://github.com/airencracken/folkweave): a private group timeline |
 | `www-apps/tidings` | `0.14.0` | [Tidings](https://github.com/airencracken/tidings): an RSS and Atom reader |
+| `www-apps/overlook` | `0.1.0` | [Overlook](https://github.com/airencracken/overlook), a personal start page |
+| `www-apps/comfysso` | `0.1.0` | [ComfySSO](https://github.com/airencracken/comfysso), optional shared sign-in |
 
 Release ebuilds build the published source with a checksummed bundle of Go
-dependencies, so the build needs no network. Each app also has a live `9999`
-ebuild that builds upstream `master`. Portage pulls in Go 1.26.11 or newer.
+dependencies, so the build needs no network. Imvault, Witmoot, Songstead, Folkweave, and
+Tidings also offer live `9999` ebuilds. ComfySSO builds Dex from pinned source
+with Go 1.27.4 and a C compiler for SQLite.
 
 Past release notes are in [RELEASE-HISTORY.md](RELEASE-HISTORY.md).
 
@@ -59,6 +62,12 @@ acct-group/folkweave::comfyware ~*
 www-apps/tidings::comfyware ~*
 acct-user/tidings::comfyware ~*
 acct-group/tidings::comfyware ~*
+www-apps/overlook::comfyware ~*
+acct-user/overlook::comfyware ~*
+acct-group/overlook::comfyware ~*
+www-apps/comfysso::comfyware ~*
+acct-user/comfysso::comfyware ~*
+acct-group/comfysso::comfyware ~*
 ```
 
 `~*` accepts the testing keywords and leaves the live builds off.
@@ -81,8 +90,8 @@ Install:
 emerge --ask www-apps/imvault::comfyware www-apps/witmoot::comfyware www-apps/songstead::comfyware www-apps/folkweave::comfyware www-apps/tidings::comfyware
 ```
 
-Each package adds a service account, a `/usr/bin` binary, OpenRC and systemd
-services, a configuration file and a logrotate rule. Nothing starts on its own.
+Each package installs a service account, executables under `/usr/bin`, OpenRC
+and systemd services, and a logrotate rule. Start the services after setup.
 
 | App | OpenRC config | systemd config | Data | Listens on |
 | --- | --- | --- | --- | --- |
@@ -162,6 +171,20 @@ until you configure them, and accounts stay separate. See the suite guides for
 [Folkweave](https://github.com/airencracken/folkweave/blob/v0.12.1/docs/suite.md) and
 [Tidings](https://github.com/airencracken/tidings/blob/v0.14.0/docs/suite.md).
 
+### Start page and shared sign-in
+
+Install either package with Portage:
+
+```sh
+emerge --ask www-apps/overlook::comfyware
+emerge --ask www-apps/comfysso::comfyware
+```
+
+Follow the [Overlook hosting guide](https://github.com/airencracken/overlook/blob/v0.1.0/docs/deployment.md)
+to configure users and start the service. Use the
+[ComfySSO hosting guide](https://github.com/airencracken/comfysso/blob/v0.1.0/docs/deployment.md)
+to create the private issuer configuration before starting Dex.
+
 ## Update
 
 Back up first. Upgrades can migrate the database, and going back needs the
@@ -227,6 +250,9 @@ dependency bundle:
 ```sh
 bash scripts/make-deps.sh imvault 0.26.1 imvault_0.26.1_source.tar.gz /tmp/comfyware-distfiles
 ```
+
+For ComfySSO, pass the pinned Dex source archive as the fifth argument so the
+bundle includes locked modules for both builds.
 
 Publish the bundle under the matching tag (`imvault-0.26.1`) in this
 repository's GitHub Releases. Update the ebuild, run

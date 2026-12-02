@@ -39,7 +39,7 @@ jobs:
         run: |
           work=$(mktemp -d) || exit 1
           trap 'rm -rf "$work"' EXIT
-          for app in imvault witmoot songstead folkweave tidings; do
+          for app in imvault witmoot songstead folkweave tidings overlook comfysso; do
             newest=
             for ebuild in www-apps/"$app"/"$app"-*.ebuild; do
               version=${ebuild##*/}
@@ -58,5 +58,7 @@ jobs:
               newest=$source_dir
             done
             [[ -n $newest ]] || { echo "$app has no release recipe" >&2; exit 1; }
-            bash scripts/test-install.sh "www-apps/$app/$app-9999.ebuild" "$newest" || exit 1
+            if [[ -f "www-apps/$app/$app-9999.ebuild" ]]; then
+              bash scripts/test-install.sh "www-apps/$app/$app-9999.ebuild" "$newest" || exit 1
+            fi
           done
