@@ -7,7 +7,7 @@ record.
 
 Overlook 0.2.0 adds SSH, curl, individual widget endpoints, and the
 `overlook once` command. The package installs `man overlook`.
-Tidings 0.15.0 adds SSH reading and groups repeat coverage across publishers.
+Tidings 0.15.1 adds SSH reading and groups repeat coverage across publishers.
 Witmoot 0.27.0 adds polls and supports posting and attachment previews over SSH.
 Each SSH listener is optional and has its own service settings.
 
