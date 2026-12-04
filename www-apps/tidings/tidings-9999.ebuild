@@ -15,7 +15,7 @@ LICENSE="AGPL-3+ Apache-2.0 0BSD BSD BSD-2 MIT public-domain"
 SLOT="0"
 # go-module_live_vendor refuses to run without this.
 PROPERTIES="live"
-IUSE="test +zstd"
+IUSE="+ssh test +zstd"
 RESTRICT="!test? ( test )"
 DOCS=( README.md THIRD_PARTY.md )
 
@@ -27,6 +27,7 @@ RDEPEND="
 	zstd? ( app-arch/zstd )
 "
 BDEPEND+="
+	sys-apps/texinfo
 	>=dev-lang/go-1.26.11
 	acct-group/tidings
 	acct-user/tidings
@@ -43,15 +44,22 @@ src_configure() {
 }
 
 src_compile() {
-	CGO_ENABLED=0 ego build -trimpath -ldflags "-X main.version=${PV}" -o tidings ./cmd/tidings
+	local -a ssh_args=()
+	use ssh || ssh_args=( -tags=no_ssh )
+	CGO_ENABLED=0 ego build -trimpath -ldflags "-X main.version=${PV}" "${ssh_args[@]}" -o tidings ./cmd/tidings
+	makeinfo --no-split -o "${T}/${PN}.info" "docs/${PN}.texi" || die
 }
 
 src_test() {
-	ego test -count=1 ./...
+	local -a ssh_args=()
+	use ssh || ssh_args=( -tags=no_ssh )
+	ego test "${ssh_args[@]}" -count=1 ./...
 }
 
 src_install() {
 	dobin tidings
+	doman "docs/${PN}.1"
+	doinfo "${T}/${PN}.info"
 	einstalldocs
 	dodoc -r docs
 	docinto examples

@@ -78,6 +78,8 @@ def compile_arguments(recipe, app, version):
     script = r"""
 inherit() { :; }
 ego() { printf '%s\0' "$@"; }
+makeinfo() { :; }
+use() { [[ $1 == ssh ]]; }
 PN=$2
 PV=$3
 source "$1" || exit 1
@@ -631,6 +633,13 @@ class StagedInstallCheck(unittest.TestCase):
             recipe = work / app / f"{app}-1.2.3.ebuild"
             recipe.parent.mkdir()
             recipe.write_text(text)
+            if 'doinfo "' in text:
+                docs = source / "docs"
+                docs.mkdir(exist_ok=True)
+                (docs / f"{app}.1").write_text(f".TH {app.upper()} 1\n.SH NAME\n{app}\n")
+                (docs / f"{app}.texi").write_text(
+                    f"\\input texinfo\n@setfilename {app}.info\n@node Top\n@top {app}\n@bye\n"
+                )
             return subprocess.run(["bash", str(ROOT / "scripts/test-install.sh"), str(recipe), str(source)],
                                   capture_output=True, text=True, timeout=30)
 

@@ -8,4 +8,7 @@
 	<upstream>
 		<remote-id type="github">airencracken/overlook</remote-id>
 	</upstream>
+	<use>
+		<flag name="ssh">Build the optional SSH terminal interface</flag>
+	</use>
 </pkgmetadata>

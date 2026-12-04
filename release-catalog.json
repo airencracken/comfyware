@@ -4,12 +4,12 @@
     "folkweave": "0.13.0",
     "imvault": "0.29.2",
     "songstead": "0.20.0",
-    "tidings": "0.15.1",
-    "witmoot": "0.27.0",
+    "tidings": "0.16.0",
+    "witmoot": "0.27.1",
     "comfylib": "0.11.0",
     "comfylib/oidc": "0.1.0",
     "arise": "0.0.60",
-    "overlook": "0.2.0",
+    "overlook": "0.3.0",
     "comfysso": "0.1.1"
   }
 }

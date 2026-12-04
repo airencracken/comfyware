@@ -3,6 +3,16 @@
 Notes from past overlay releases. Each app's own release notes are the full
 record.
 
+## Terminal manuals, credentials, and reading interests
+
+Overlook 0.3.0 follows the dashboard layout and palette in ANSI and adds
+local account recovery. Tidings 0.16.0 adds publisher tags, richer interest
+matching, and private muted topics. Back up Tidings before its schema upgrade.
+Witmoot 0.27.1 brings the new SSH packaging and help pages.
+
+All three packages install man and Info pages. Their `ssh` USE flag controls
+whether to build the optional SSH listener.
+
 ## Terminal access and coordinated app updates
 
 Overlook 0.2.0 adds SSH, curl, individual widget endpoints, and the

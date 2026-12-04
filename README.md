@@ -6,11 +6,11 @@ and small communities.
 | Package | Release | What it does |
 | --- | --- | --- |
 | `www-apps/imvault` | `0.29.2` | [Imvault](https://github.com/airencracken/imvault): photos and short clips |
-| `www-apps/witmoot` | `0.27.0` | [Witmoot](https://github.com/airencracken/witmoot): a bulletin board |
+| `www-apps/witmoot` | `0.27.1` | [Witmoot](https://github.com/airencracken/witmoot): a bulletin board |
 | `www-apps/songstead` | `0.20.0` | [Songstead](https://github.com/airencracken/songstead): music recommendations |
 | `www-apps/folkweave` | `0.13.0` | [Folkweave](https://github.com/airencracken/folkweave): a private group timeline |
-| `www-apps/tidings` | `0.15.1` | [Tidings](https://github.com/airencracken/tidings): an RSS and Atom reader |
-| `www-apps/overlook` | `0.2.0` | [Overlook](https://github.com/airencracken/overlook), a personal start page |
+| `www-apps/tidings` | `0.16.0` | [Tidings](https://github.com/airencracken/tidings): an RSS and Atom reader |
+| `www-apps/overlook` | `0.3.0` | [Overlook](https://github.com/airencracken/overlook), a personal start page |
 | `www-apps/comfysso` | `0.1.1` | [ComfySSO](https://github.com/airencracken/comfysso), optional shared sign-in |
 
 Release ebuilds build the published source with a checksummed bundle of Go
@@ -78,7 +78,7 @@ Optional USE flags, in `/etc/portage/package.use/comfyware`:
 - `bubblewrap` on Imvault, Witmoot or Songstead installs a non-setuid launcher
   for service confinement. Turn it on in the service settings; see the
   [Imvault](https://github.com/airencracken/imvault/blob/v0.29.2/docs/sandbox.md),
-  [Witmoot](https://github.com/airencracken/witmoot/blob/v0.27.0/docs/sandbox.md) or
+  [Witmoot](https://github.com/airencracken/witmoot/blob/v0.27.1/docs/sandbox.md) or
   [Songstead](https://github.com/airencracken/songstead/blob/v0.20.0/docs/sandbox.md)
   guide. Imvault's media sandbox also needs `ffmpeg`.
 - `zstd` is on by default and compresses backups. Without it, the apps use
@@ -129,10 +129,10 @@ Keep OpenRC files at mode 0600, since they can hold mail passwords.
 
 Each app's deployment guide has the details:
 [Imvault](https://github.com/airencracken/imvault/blob/v0.29.2/docs/deployment.md),
-[Witmoot](https://github.com/airencracken/witmoot/blob/v0.27.0/docs/deployment.md),
+[Witmoot](https://github.com/airencracken/witmoot/blob/v0.27.1/docs/deployment.md),
 [Songstead](https://github.com/airencracken/songstead/blob/v0.20.0/docs/deployment.md),
 [Folkweave](https://github.com/airencracken/folkweave/blob/v0.13.0/docs/deployment.md),
-[Tidings](https://github.com/airencracken/tidings/blob/v0.15.1/docs/deployment.md).
+[Tidings](https://github.com/airencracken/tidings/blob/v0.16.0/docs/deployment.md).
 
 OpenRC logs go to `/var/log/APP.log` and logrotate rotates them; keep its cron
 job or timer on. Under systemd, logs go to the journal.
@@ -149,10 +149,10 @@ To change the schedule, set `APP_BACKUP_INTERVAL` (0 turns it off),
 `APP_BACKUP_KEEP`, `APP_BACKUP_MAX_BYTES` or `APP_BACKUP_COPY_MAX_BYTES`, with
 `APP` as the app's name in capitals. Restore steps are in each guide:
 [Imvault](https://github.com/airencracken/imvault/blob/v0.29.2/docs/automatic-backups.md),
-[Witmoot](https://github.com/airencracken/witmoot/blob/v0.27.0/docs/automatic-backups.md),
+[Witmoot](https://github.com/airencracken/witmoot/blob/v0.27.1/docs/automatic-backups.md),
 [Songstead](https://github.com/airencracken/songstead/blob/v0.20.0/docs/automatic-backups.md),
 [Folkweave](https://github.com/airencracken/folkweave/blob/v0.13.0/docs/automatic-backups.md),
-[Tidings](https://github.com/airencracken/tidings/blob/v0.15.1/docs/automatic-backups.md).
+[Tidings](https://github.com/airencracken/tidings/blob/v0.16.0/docs/automatic-backups.md).
 
 Imvault can also write extra verified snapshots to another directory. Create
 `/var/backups/imvault` (mode 0700, owned by `imvault`), then enable
@@ -166,10 +166,10 @@ snapshots; change `--keep` for another count. See the
 The apps can link to each other and share a community sign-in. Both are off
 until you configure them, and accounts stay separate. See the suite guides for
 [Imvault](https://github.com/airencracken/imvault/blob/v0.29.2/docs/suite.md),
-[Witmoot](https://github.com/airencracken/witmoot/blob/v0.27.0/docs/suite.md),
+[Witmoot](https://github.com/airencracken/witmoot/blob/v0.27.1/docs/suite.md),
 [Songstead](https://github.com/airencracken/songstead/blob/v0.20.0/docs/suite.md),
 [Folkweave](https://github.com/airencracken/folkweave/blob/v0.13.0/docs/suite.md) and
-[Tidings](https://github.com/airencracken/tidings/blob/v0.15.1/docs/suite.md).
+[Tidings](https://github.com/airencracken/tidings/blob/v0.16.0/docs/suite.md).
 
 ### Start page and shared sign-in
 
@@ -193,10 +193,17 @@ emerge --ask www-apps/overlook::comfyware
 emerge --ask www-apps/comfysso::comfyware
 ```
 
-Follow the [Overlook hosting guide](https://github.com/airencracken/overlook/blob/v0.2.0/docs/deployment.md)
+Follow the [Overlook hosting guide](https://github.com/airencracken/overlook/blob/v0.3.0/docs/deployment.md)
 to configure users and start the service. Use the
 [ComfySSO hosting guide](https://github.com/airencracken/comfysso/blob/v0.1.1/docs/deployment.md)
 to create the private issuer configuration before starting Dex.
+
+### SSH terminal access
+
+The current Overlook, Tidings, and Witmoot recipes expose the `ssh` USE flag.
+It defaults to enabled to preserve existing installations. Configure the app's
+SSH listener address to start listening. Set `-ssh` to build without the SSH
+listener. Overlook keeps its HTTP and local terminal output in either build.
 
 ## Update
 
