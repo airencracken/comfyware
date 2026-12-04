@@ -3,6 +3,15 @@
 Notes from past overlay releases. Each app's own release notes are the full
 record.
 
+## Comfyware invitation controls
+
+Overlook 0.4.0 adds invite-only registration, private member dashboards and
+a calendar highlight in ANSI output. Tidings and Folkweave now offer custom
+invitation expiry. All seven applications use Comfylib 0.12.0.
+
+Back up Overlook's stopped data directory and private users file before the
+upgrade. The new registration database stores invitations and web accounts.
+
 ## Terminal manuals, credentials, and reading interests
 
 Overlook 0.3.0 follows the dashboard layout and palette in ANSI and adds
