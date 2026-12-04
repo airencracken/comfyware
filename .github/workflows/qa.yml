@@ -44,6 +44,7 @@ jobs:
           work=$(mktemp -d) || exit 1
           trap 'rm -rf "$work"' EXIT
           for app in imvault witmoot songstead folkweave tidings overlook comfysso; do
+            current=$(python3 -c 'import json,sys; print(json.load(open("release-catalog.json"))["releases"][sys.argv[1]])' "$app") || exit 1
             newest=
             for ebuild in www-apps/"$app"/"$app"-*.ebuild; do
               version=${ebuild##*/}
@@ -59,9 +60,11 @@ jobs:
               python3 scripts/verify-distfile.py "www-apps/$app/Manifest" "$work/$source" || exit 1
               tar -xzf "$work/$source" -C "$source_dir" --strip-components=1 || exit 1
               bash scripts/test-install.sh "$ebuild" "$source_dir" || exit 1
-              newest=$source_dir
+              if [[ $version == "$current" ]]; then
+                newest=$source_dir
+              fi
             done
-            [[ -n $newest ]] || { echo "$app has no release recipe" >&2; exit 1; }
+            [[ -n $newest ]] || { echo "$app has no release recipe for $current" >&2; exit 1; }
             if [[ -f "www-apps/$app/$app-9999.ebuild" ]]; then
               bash scripts/test-install.sh "www-apps/$app/$app-9999.ebuild" "$newest" || exit 1
             fi
