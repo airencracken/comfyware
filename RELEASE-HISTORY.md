@@ -3,6 +3,16 @@
 Notes from past overlay releases. Each app's own release notes are the full
 record.
 
+## Library, reading, and dashboard updates
+
+Imvault adds contact sheets and duplicate review. Songstead adds queue
+completion and moving a track to the top. Witmoot adds unread replies and
+thread search. Folkweave adds On this day and saved discussion search.
+
+Tidings adds source phrase mutes and a private reading shelf connector for
+Overlook. Overlook adds the Tidings widget and local sunrise and sunset to
+its forecast. Back up Tidings before upgrading its SQLite schema.
+
 ## Comfyware invitation controls
 
 Overlook 0.4.0 adds invite-only registration, private member dashboards and
