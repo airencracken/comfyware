@@ -3,6 +3,18 @@
 Notes from past overlay releases. Each app's own release notes are the full
 record.
 
+## Story following, trip pages, and restore rehearsals
+
+Tidings follows developing coverage and exports EPUB reading packs. Overlook
+adds page locations, time zones, calendar connections, and a migration to
+SQLite. Songstead adds playlists and alternate listening links. Folkweave
+adds timeline events, Imvault adds album collages and photo stacks, and
+Witmoot adds private thread notes.
+
+ComfySSO adds local sign-in diagnostics. The seven apps use Comfylib 0.13.0,
+which includes the restore rehearsal command for the five apps with supported
+backup formats. Back up each service’s data before upgrading.
+
 ## Library, reading, and dashboard updates
 
 Imvault adds contact sheets and duplicate review. Songstead adds queue
