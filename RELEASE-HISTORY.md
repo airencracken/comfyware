@@ -3,6 +3,28 @@
 Notes from past overlay releases. Each app's own release notes are the full
 record.
 
+## Album sharing, polls, and read-only API keys
+
+Imvault adds album share links, slideshows, zip downloads, pinned covers, and
+On this day. Folkweave adds short video clips, polls, and cards for shared
+Imvault albums. Witmoot adds polls with who's coming events, mentions, saved
+drafts, and an optional weekly digest. Songstead adds a monthly look back.
+Tidings adds stories shared within a household, highlights and notes, podcast
+playback, saved story search, and a morning edition. Overlook adds a shared
+household page, an App health widget, and widgets for Imvault, Folkweave,
+Songstead, and Witmoot.
+
+Witmoot, Songstead, and Folkweave add read-only API keys, Imvault keys gain
+Read, Upload, and Change permissions, and Tidings reading tokens hold scopes,
+all through the same shared scope rules. Existing Imvault keys keep every
+permission, and Overlook's new widgets ask for keys that can only read.
+Folkweave posts with clips can reach 91 MiB, so raise a reverse proxy's
+request body limit to match the installed examples, and enable the `ffmpeg`
+USE flag for clip posters.
+
+The six apps use Comfylib 0.15.1, and the new recipes require Go 1.26.12 or
+newer; on the 1.27 series use 1.27.5 or newer for its standard library fixes. Back up each service’s data before upgrading.
+
 ## Story following, trip pages, and restore rehearsals
 
 Tidings follows developing coverage and exports EPUB reading packs. Overlook

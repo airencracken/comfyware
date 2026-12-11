@@ -15,19 +15,22 @@ LICENSE="AGPL-3+ Apache-2.0 0BSD BSD BSD-2 MIT public-domain"
 SLOT="0"
 # go-module_live_vendor refuses to run without this.
 PROPERTIES="live"
-IUSE="test +zstd"
+IUSE="ffmpeg test +zstd"
 RESTRICT="!test? ( test )"
 DOCS=( README.md THIRD_PARTY.md )
 
+# ffmpeg is optional. Without it video clips are still accepted and played,
+# but they show the player's blank frame instead of a poster from the video.
 RDEPEND="
 	acct-group/folkweave
 	acct-user/folkweave
 	app-admin/logrotate
 	app-misc/ca-certificates
+	ffmpeg? ( media-video/ffmpeg )
 	zstd? ( app-arch/zstd )
 "
 BDEPEND+="
-	>=dev-lang/go-1.26.11
+	>=dev-lang/go-1.26.12
 	acct-group/folkweave
 	acct-user/folkweave
 "

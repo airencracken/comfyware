@@ -31,7 +31,7 @@ RDEPEND="
 "
 BDEPEND+="
 	sys-apps/texinfo
-	>=dev-lang/go-1.26.11
+	>=dev-lang/go-1.26.12
 	acct-group/witmoot
 	acct-user/witmoot
 	test? ( app-admin/logrotate )

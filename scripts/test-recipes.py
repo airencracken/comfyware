@@ -706,5 +706,54 @@ class StagedInstallCheck(unittest.TestCase):
                 self.assertIn(expected, result.stderr)
 
 
+def folkweave_ffmpeg_errors(text):
+    """Return problems with Folkweave's optional ffmpeg poster support."""
+    errors = []
+    iuse = re.search(r'^IUSE="([^"]*)"', text, re.MULTILINE)
+    flags = iuse[1].split() if iuse else []
+    if "+ffmpeg" in flags:
+        errors.append("ffmpeg must stay off by default")
+    elif "ffmpeg" not in flags:
+        errors.append("ffmpeg is not an optional USE flag")
+    rdepend = re.search(r'^RDEPEND="([^"]*)"', text, re.MULTILINE)
+    if rdepend is None or not re.search(r"(?m)^\s*ffmpeg\? \( media-video/ffmpeg \)$", rdepend[1]):
+        errors.append("ffmpeg is not a conditional runtime dependency")
+    elif re.search(r"(?m)^\s*media-video/ffmpeg$", rdepend[1]):
+        errors.append("ffmpeg must not be unconditional")
+    return errors
+
+
+class FolkweaveClipPosters(unittest.TestCase):
+    """Folkweave 0.17.0 makes clip posters with ffmpeg when it is on PATH."""
+
+    def recipes(self):
+        package = ROOT / "www-apps" / "folkweave"
+        newest = release_recipes("folkweave")[-1]
+        version = VERSION.fullmatch(newest.stem.removeprefix("folkweave-"))[1]
+        self.assertGreaterEqual(tuple(map(int, version.split("."))), (0, 17, 0))
+        return [newest, package / "folkweave-9999.ebuild"]
+
+    def test_newest_and_live_recipes_offer_optional_ffmpeg(self):
+        for recipe in self.recipes():
+            with self.subTest(recipe=recipe.name):
+                self.assertEqual(folkweave_ffmpeg_errors(recipe.read_text()), [])
+
+    def test_mutations_are_caught(self):
+        text = self.recipes()[0].read_text()
+        mutations = {
+            "ffmpeg is not an optional USE flag": text.replace('IUSE="ffmpeg ', 'IUSE="', 1),
+            "ffmpeg must stay off by default": text.replace('IUSE="ffmpeg ', 'IUSE="+ffmpeg ', 1),
+            "ffmpeg is not a conditional runtime dependency":
+                text.replace("\tffmpeg? ( media-video/ffmpeg )\n", "", 1),
+            "ffmpeg must not be unconditional":
+                text.replace("\tffmpeg? ( media-video/ffmpeg )\n",
+                             "\tffmpeg? ( media-video/ffmpeg )\n\tmedia-video/ffmpeg\n", 1),
+        }
+        for expected, mutated in mutations.items():
+            with self.subTest(mutation=expected):
+                self.assertNotEqual(mutated, text, "mutation did not apply")
+                self.assertIn(expected, folkweave_ffmpeg_errors(mutated))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
