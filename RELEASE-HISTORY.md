@@ -3,6 +3,31 @@
 Notes from past overlay releases. Each app's own release notes are the full
 record.
 
+## Requests to join, share links, and trusted proxies
+
+All six apps can let people without an invitation ask to join. A request
+makes a pending account that can do nothing until an owner approves it, and
+requests stay off after the upgrade until an owner turns them on. Invitations
+still let people in at once.
+
+Imvault replaces `IMVAULT_ALLOW_SIGNUP` and `IMVAULT_INVITE_ONLY` with
+`IMVAULT_SIGNUP_MODE`: open, requests, invite-only, or closed. The old
+switches still work, with a warning, while the new one is unset. Closed now
+refuses invitations too, so an instance that was closed becomes invite-only;
+choose closed again if you want invitations refused. Overlook adds
+`OVERLOOK_TRUSTED_PROXIES` to its configuration files and OpenRC script; set
+it to your reverse proxy's addresses so its rate limits count each visitor.
+Merge the configuration updates before restarting.
+
+Imvault 0.33.0 and Tidings 0.21.0 were not packaged separately, so this batch
+also brings their changes: Imvault album share links gain a page listing every
+link you made, administrators can revoke any link or turn links off, and
+Tidings can share a story by link with someone who has no account. Both offer
+Revoke all my links. Folkweave and Tidings create a signing key in their data
+directory on first start.
+
+The six apps use Comfylib 0.18.0. Back up each service’s data before upgrading.
+
 ## Album sharing, polls, and read-only API keys
 
 Imvault adds album share links, slideshows, zip downloads, pinned covers, and
