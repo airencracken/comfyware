@@ -1,0 +1,33 @@
+Keep the shared HTTP tests in builds without the optional SSH reader.
+Run the reader checks in the SSH-enabled test files.
+
+diff --git a/internal/reader/join_test.go b/internal/reader/join_test.go
+index e413aec..8eb0920 100644
+--- a/internal/reader/join_test.go
++++ b/internal/reader/join_test.go
+@@ -317,3 +316,0 @@ func TestPendingAccountIsNoMember(t *testing.T) {
+-	if _, err := h.app.wishAccount(ctx, "waiting1"); err == nil {
+-		t.Fatal("a pending account may open the SSH reader")
+-	}
+diff --git a/internal/reader/wish_test.go b/internal/reader/wish_test.go
+index 7f20015..73cc637 100644
+--- a/internal/reader/wish_test.go
++++ b/internal/reader/wish_test.go
+@@ -234,0 +235,10 @@ func TestWishReaderSharesSavedStateAndFeedPrivacy(t *testing.T) {
++
++func TestWishRejectsPendingAccount(t *testing.T) {
++	t.Parallel()
++	h := joinHarness(t)
++	pendingAccount(t, h.store, "waiting1")
++	app := h.app
++	if _, err := app.wishAccount(t.Context(), "waiting1"); err == nil {
++		t.Fatal("a pending account opened the SSH reader")
++	}
++}
+diff --git a/scripts/mutations.json b/scripts/mutations.json
+index ce3223c..1083cd0 100644
+--- a/scripts/mutations.json
++++ b/scripts/mutations.json
+@@ -2672 +2672 @@
+-    "run": "^TestPendingAccountIsNoMember$"
++    "run": "^TestWishRejectsPendingAccount$"

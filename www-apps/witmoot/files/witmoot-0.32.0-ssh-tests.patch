@@ -1,0 +1,34 @@
+Keep the shared HTTP tests in builds without the optional SSH reader.
+Run the reader checks in the SSH-enabled test files.
+
+diff --git a/internal/forum/join_test.go b/internal/forum/join_test.go
+index 6a16067..1c32397 100644
+--- a/internal/forum/join_test.go
++++ b/internal/forum/join_test.go
+@@ -426,4 +425,0 @@ func TestPendingAccountsAreInvisibleAndPowerless(t *testing.T) {
+-		app := &App{store: s}
+-		if _, err := app.wishAccount(ctx, "waiting1"); err == nil {
+-			t.Fatal("a pending account opened the SSH reader")
+-		}
+diff --git a/internal/forum/wish_test.go b/internal/forum/wish_test.go
+index 6fefab6..9309d2f 100644
+--- a/internal/forum/wish_test.go
++++ b/internal/forum/wish_test.go
+@@ -298,0 +299,10 @@ func TestWishForumReusesBoardAndModePermissions(t *testing.T) {
++
++func TestWishRejectsPendingAccount(t *testing.T) {
++	t.Parallel()
++	s := testStore(t)
++	plantPending(t, s, "waiting1")
++	app := &App{store: s}
++	if _, err := app.wishAccount(t.Context(), "waiting1"); err == nil {
++		t.Fatal("a pending account opened the SSH reader")
++	}
++}
+diff --git a/scripts/mutations/join.json b/scripts/mutations/join.json
+index a3bfb99..218f47a 100644
+--- a/scripts/mutations/join.json
++++ b/scripts/mutations/join.json
+@@ -64 +64 @@
+-  "run": "^TestPendingAccountsAreInvisibleAndPowerless$"
++  "run": "^TestWishRejectsPendingAccount$"

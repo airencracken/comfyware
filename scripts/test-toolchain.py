@@ -113,10 +113,15 @@ class ToolchainTests(unittest.TestCase):
         recipes = sorted((ROOT / "www-apps" / "comfysso").glob("*.ebuild"))
         self.assertTrue(recipes)
         readme = (ROOT / "README.md").read_text()
+        current = json.loads((ROOT / "release-catalog.json").read_text())["releases"]["comfysso"]
+        self.assertIn(ROOT / "www-apps/comfysso" / f"comfysso-{current}.ebuild", recipes)
         for recipe in recipes:
             with self.subTest(recipe=recipe.name):
                 minimum = minimum_go_version(recipe.read_text())
                 self.assertGreaterEqual(minimum, (1, 27, 4))
+                if recipe.stem != f"comfysso-{current}":
+                    continue
+                self.assertGreaterEqual(minimum, (1, 27, 5))
                 version = ".".join(map(str, minimum))
                 self.assertIn(f"=dev-lang/go-{version} ~amd64", readme.splitlines())
 

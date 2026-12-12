@@ -1,0 +1,55 @@
+Keep the shared HTTP tests in builds without the optional SSH reader.
+Run the reader checks in the SSH-enabled test files.
+
+diff --git a/internal/dashboard/shared_page_web_test.go b/internal/dashboard/shared_page_web_test.go
+index 907481c..3df5516 100644
+--- a/internal/dashboard/shared_page_web_test.go
++++ b/internal/dashboard/shared_page_web_test.go
+@@ -15,2 +14,0 @@ import (
+-
+-	tea "charm.land/bubbletea/v2"
+@@ -324 +322,2 @@ func TestSharedPageRejectsAdversarialRequests(t *testing.T) {
+-func TestSharedPageInTerminalViewsAndWidgetRoutes(t *testing.T) {
++func sharedTerminalFixture(t *testing.T) *sharedFixture {
++	t.Helper()
+@@ -334,0 +334,5 @@ func TestSharedPageInTerminalViewsAndWidgetRoutes(t *testing.T) {
++	return f
++}
++
++func TestSharedPageInTerminalViewsAndWidgetRoutes(t *testing.T) {
++	f := sharedTerminalFixture(t)
+@@ -388,13 +391,0 @@ func TestSharedPageInTerminalViewsAndWidgetRoutes(t *testing.T) {
+-	// The SSH dashboard moves to the shared page with Tab.
+-	v := viewer{Store: f.owner, Name: "marcus", key: "owner"}
+-	model := terminalModel{ctx: t.Context(), service: f.service, viewer: v, dashboard: f.service.viewDashboard(v), width: 100, height: 30}
+-	var next tea.Model = model
+-	for range len(model.dashboard.Pages) - 1 {
+-		var load tea.Cmd
+-		next, load = next.Update(tea.KeyPressMsg{Code: tea.KeyTab})
+-		next, _ = next.Update(load())
+-	}
+-	if view := next.View().Content; !strings.Contains(view, "Fridge door") || !strings.Contains(view, "Changed by sam") {
+-		t.Fatalf("SSH did not show the shared page:\n%s", view)
+-	}
+-
+diff --git a/internal/dashboard/terminal_ssh_test.go b/internal/dashboard/terminal_ssh_test.go
+index 69c7090..badd0f7 100644
+--- a/internal/dashboard/terminal_ssh_test.go
++++ b/internal/dashboard/terminal_ssh_test.go
+@@ -275,0 +276,16 @@ func TestTerminalPageSwitchUsesSelectedTimeZone(t *testing.T) {
++
++func TestSSHSharedPageNavigation(t *testing.T) {
++	f := sharedTerminalFixture(t)
++	// The SSH dashboard moves to the shared page with Tab.
++	v := viewer{Store: f.owner, Name: "marcus", key: "owner"}
++	model := terminalModel{ctx: t.Context(), service: f.service, viewer: v, dashboard: f.service.viewDashboard(v), width: 100, height: 30}
++	var next tea.Model = model
++	for range len(model.dashboard.Pages) - 1 {
++		var load tea.Cmd
++		next, load = next.Update(tea.KeyPressMsg{Code: tea.KeyTab})
++		next, _ = next.Update(load())
++	}
++	if view := next.View().Content; !strings.Contains(view, "Fridge door") || !strings.Contains(view, "Changed by sam") {
++		t.Fatalf("SSH did not show the shared page:\n%s", view)
++	}
++}

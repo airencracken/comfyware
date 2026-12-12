@@ -19,10 +19,11 @@ makeinfo() { printf '%s\0' makeinfo "$@"; }
 PN=$2
 PV=$3
 P="${PN}-${PV}"
+FILESDIR="${1%/*}/files"
 T=/test-temp
 ENABLE_SSH=$4
 source "$1" || exit 1
-printf '%s\0' "$IUSE" "${PATCHES[@]}"
+printf '%s\0' "$IUSE" "${PATCHES[@]}" compile-phase
 src_compile || exit 1
 src_test || exit 1
 '''
@@ -44,6 +45,11 @@ class SSHUseTests(unittest.TestCase):
                         ]).decode().rstrip("\0").split("\0")
                         flags, *original = output
                         self.assertIn("+ssh", flags.split())
+                        start = original.index("compile-phase")
+                        patches, original = original[:start], original[start + 1:]
+                        patch = package / "files" / f"{name}-ssh-tests.patch"
+                        expected = [str(patch)] if recipe.stem == name and patch.is_file() else []
+                        self.assertEqual(patches, expected)
                         self.assertIn("makeinfo", original)
                         doc_index = original.index("makeinfo")
                         test_index = original.index("test")
@@ -55,6 +61,18 @@ class SSHUseTests(unittest.TestCase):
                             "makeinfo", "--no-split", "-o", f"/test-temp/{app}.info", f"docs/{app}.texi",
                         ])
                         self.assertIn("./...", original[test_index:])
+
+    def test_ssh_test_backports_touch_only_tests_and_mutation_tables(self):
+        for app, version in (("overlook", "0.9.0"), ("tidings", "0.23.0"), ("witmoot", "0.32.0")):
+            package = ROOT / "www-apps" / app
+            patch = package / "files" / f"{app}-{version}-ssh-tests.patch"
+            recipe = package / f"{app}-{version}.ebuild"
+            self.assertIn('"${FILESDIR}/${P}-ssh-tests.patch"', recipe.read_text())
+            stats = subprocess.check_output(["git", "apply", "--numstat", str(patch)], cwd=ROOT, text=True)
+            paths = {line.split("\t")[-1] for line in stats.splitlines()}
+            self.assertTrue(any(path.endswith("_test.go") for path in paths))
+            for path in paths:
+                self.assertRegex(path, r"^(internal/\w+/\w+_test\.go|scripts/mutations(/join)?\.json)$")
 
     def test_ssh_flag_and_manuals_are_registered(self):
         for app in APPS:

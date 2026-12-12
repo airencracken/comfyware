@@ -3,6 +3,20 @@
 Notes from past overlay releases. Each app's own release notes are the full
 record.
 
+## Connected menus, photo highlights and source discovery
+
+Use Ctrl K or Command K in any of the six apps to open Jump to. With a
+configured Apps menu, type `@` to see shortcuts or choose where to search.
+ComfySSO can preview callbacks and produce the menu with `plan -apps-only`.
+
+Imvault turns suggested photos into private albums. Tidings helps readers
+compare sources and follow citations. Overlook brings tasks and appointments
+together in Day view. Witmoot adds terminal snapshots, Folkweave keeps older
+invitations accessible and Songstead makes playlists reachable across apps.
+
+The apps and ComfySSO use Comfylib 0.19.0. ComfySSO keeps Dex 2.46.1 and
+builds with Go 1.27.5 or newer. Back up service data before upgrading.
+
 ## Requests to join, share links, and trusted proxies
 
 All six apps can let people without an invitation ask to join. A request

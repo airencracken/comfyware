@@ -5,18 +5,18 @@ and small communities.
 
 | Package | Release | What it does |
 | --- | --- | --- |
-| `www-apps/imvault` | `0.34.0` | [Imvault](https://github.com/airencracken/imvault): photos and short clips |
-| `www-apps/witmoot` | `0.31.0` | [Witmoot](https://github.com/airencracken/witmoot): a bulletin board |
-| `www-apps/songstead` | `0.24.0` | [Songstead](https://github.com/airencracken/songstead): music recommendations |
-| `www-apps/folkweave` | `0.18.0` | [Folkweave](https://github.com/airencracken/folkweave): a private group timeline |
-| `www-apps/tidings` | `0.22.0` | [Tidings](https://github.com/airencracken/tidings): an RSS and Atom reader |
-| `www-apps/overlook` | `0.8.0` | [Overlook](https://github.com/airencracken/overlook), a personal start page |
-| `www-apps/comfysso` | `0.1.3` | [ComfySSO](https://github.com/airencracken/comfysso), optional shared sign-in |
+| `www-apps/imvault` | `0.35.0` | [Imvault](https://github.com/airencracken/imvault): photos and short clips |
+| `www-apps/witmoot` | `0.32.0` | [Witmoot](https://github.com/airencracken/witmoot): a bulletin board |
+| `www-apps/songstead` | `0.25.0` | [Songstead](https://github.com/airencracken/songstead): music recommendations |
+| `www-apps/folkweave` | `0.19.0` | [Folkweave](https://github.com/airencracken/folkweave): a private group timeline |
+| `www-apps/tidings` | `0.23.0` | [Tidings](https://github.com/airencracken/tidings): an RSS and Atom reader |
+| `www-apps/overlook` | `0.9.0` | [Overlook](https://github.com/airencracken/overlook), a personal start page |
+| `www-apps/comfysso` | `0.2.0` | [ComfySSO](https://github.com/airencracken/comfysso), optional shared sign-in |
 
 Release ebuilds build the published source with a checksummed bundle of Go
 dependencies, so the build needs no network. Imvault, Witmoot, Songstead, Folkweave, and
 Tidings also offer live `9999` ebuilds. ComfySSO builds Dex from pinned source
-with Go 1.27.4 and a C compiler for SQLite.
+with Go 1.27.5 and a C compiler for SQLite.
 
 The apps build with any Go from 1.26.12, but Go 1.27.0 to 1.27.4 lack the
 [standard library security fixes](https://go.dev/doc/devel/release#go1.27.5)
@@ -90,9 +90,9 @@ Optional USE flags, in `/etc/portage/package.use/comfyware`:
   Folkweave it makes a poster from the first frame of each video clip.
 - `bubblewrap` on Imvault, Witmoot or Songstead installs a non-setuid launcher
   for service confinement. Turn it on in the service settings; see the
-  [Imvault](https://github.com/airencracken/imvault/blob/v0.34.0/docs/sandbox.md),
-  [Witmoot](https://github.com/airencracken/witmoot/blob/v0.31.0/docs/sandbox.md) or
-  [Songstead](https://github.com/airencracken/songstead/blob/v0.24.0/docs/sandbox.md)
+  [Imvault](https://github.com/airencracken/imvault/blob/v0.35.0/docs/sandbox.md),
+  [Witmoot](https://github.com/airencracken/witmoot/blob/v0.32.0/docs/sandbox.md) or
+  [Songstead](https://github.com/airencracken/songstead/blob/v0.25.0/docs/sandbox.md)
   guide. Imvault's media sandbox also needs `ffmpeg`.
 - `zstd` is on by default and compresses backups. Without it, the apps use
   built-in gzip.
@@ -141,11 +141,11 @@ Keep OpenRC files at mode 0600, since they can hold mail passwords.
    with scripts.
 
 Each app's deployment guide has the details:
-[Imvault](https://github.com/airencracken/imvault/blob/v0.34.0/docs/deployment.md),
-[Witmoot](https://github.com/airencracken/witmoot/blob/v0.31.0/docs/deployment.md),
-[Songstead](https://github.com/airencracken/songstead/blob/v0.24.0/docs/deployment.md),
-[Folkweave](https://github.com/airencracken/folkweave/blob/v0.18.0/docs/deployment.md),
-[Tidings](https://github.com/airencracken/tidings/blob/v0.22.0/docs/deployment.md).
+[Imvault](https://github.com/airencracken/imvault/blob/v0.35.0/docs/deployment.md),
+[Witmoot](https://github.com/airencracken/witmoot/blob/v0.32.0/docs/deployment.md),
+[Songstead](https://github.com/airencracken/songstead/blob/v0.25.0/docs/deployment.md),
+[Folkweave](https://github.com/airencracken/folkweave/blob/v0.19.0/docs/deployment.md),
+[Tidings](https://github.com/airencracken/tidings/blob/v0.23.0/docs/deployment.md).
 
 OpenRC logs go to `/var/log/APP.log` and logrotate rotates them; keep its cron
 job or timer on. Under systemd, logs go to the journal.
@@ -161,43 +161,34 @@ them off-host.
 To change the schedule, set `APP_BACKUP_INTERVAL` (0 turns it off),
 `APP_BACKUP_KEEP`, `APP_BACKUP_MAX_BYTES` or `APP_BACKUP_COPY_MAX_BYTES`, with
 `APP` as the app's name in capitals. Restore steps are in each guide:
-[Imvault](https://github.com/airencracken/imvault/blob/v0.34.0/docs/automatic-backups.md),
-[Witmoot](https://github.com/airencracken/witmoot/blob/v0.31.0/docs/automatic-backups.md),
-[Songstead](https://github.com/airencracken/songstead/blob/v0.24.0/docs/automatic-backups.md),
-[Folkweave](https://github.com/airencracken/folkweave/blob/v0.18.0/docs/automatic-backups.md),
-[Tidings](https://github.com/airencracken/tidings/blob/v0.22.0/docs/automatic-backups.md).
+[Imvault](https://github.com/airencracken/imvault/blob/v0.35.0/docs/automatic-backups.md),
+[Witmoot](https://github.com/airencracken/witmoot/blob/v0.32.0/docs/automatic-backups.md),
+[Songstead](https://github.com/airencracken/songstead/blob/v0.25.0/docs/automatic-backups.md),
+[Folkweave](https://github.com/airencracken/folkweave/blob/v0.19.0/docs/automatic-backups.md),
+[Tidings](https://github.com/airencracken/tidings/blob/v0.23.0/docs/automatic-backups.md).
 
 Imvault can also write extra verified snapshots to another directory. Create
 `/var/backups/imvault` (mode 0700, owned by `imvault`), then enable
 `imvault-backup.timer` on systemd, or copy `examples/cron/imvault-backup` into
 `/etc/cron.d/` (mode 0644) on OpenRC. Neither is on by default. Both keep seven
 snapshots; change `--keep` for another count. See the
-[operations guide](https://github.com/airencracken/imvault/blob/v0.34.0/docs/operations.md).
+[operations guide](https://github.com/airencracken/imvault/blob/v0.35.0/docs/operations.md).
 
 ### Connect the apps
 
 The apps can link to each other and share a community sign-in. Both are off
 until you configure them, and accounts stay separate. See the suite guides for
-[Imvault](https://github.com/airencracken/imvault/blob/v0.34.0/docs/suite.md),
-[Witmoot](https://github.com/airencracken/witmoot/blob/v0.31.0/docs/suite.md),
-[Songstead](https://github.com/airencracken/songstead/blob/v0.24.0/docs/suite.md),
-[Folkweave](https://github.com/airencracken/folkweave/blob/v0.18.0/docs/suite.md) and
-[Tidings](https://github.com/airencracken/tidings/blob/v0.22.0/docs/suite.md).
+[Imvault](https://github.com/airencracken/imvault/blob/v0.35.0/docs/suite.md),
+[Witmoot](https://github.com/airencracken/witmoot/blob/v0.32.0/docs/suite.md),
+[Songstead](https://github.com/airencracken/songstead/blob/v0.25.0/docs/suite.md),
+[Folkweave](https://github.com/airencracken/folkweave/blob/v0.19.0/docs/suite.md) and
+[Tidings](https://github.com/airencracken/tidings/blob/v0.23.0/docs/suite.md).
 
 ### Start page and shared sign-in
 
-ComfySSO requires Go 1.27.4 or newer to build Dex with the
-[HTTP security fixes](https://go.dev/doc/devel/release#go1.27.4). If Go 1.27.4
-is still marked testing on your stable amd64 system, add this line to
-`/etc/portage/package.accept_keywords` or to a file in that directory (for
-example, `/etc/portage/package.accept_keywords/comfysso-go`):
-
-```text
-=dev-lang/go-1.27.4 ~amd64
-```
-
-Use `~arm64` on arm64. The rule accepts the testing keyword for that Go
-version only. Your package manager can then install Go as a build dependency.
+ComfySSO 0.2.0 and its bundled Dex require Go 1.27.5 or newer.
+Use the keyword example above if your system still marks it as testing.
+Run `comfysso plan` to preview app callbacks before configuring shared sign-in.
 
 Install either package with Portage:
 
@@ -206,9 +197,9 @@ emerge --ask www-apps/overlook::comfyware
 emerge --ask www-apps/comfysso::comfyware
 ```
 
-Follow the [Overlook hosting guide](https://github.com/airencracken/overlook/blob/v0.8.0/docs/deployment.md)
+Follow the [Overlook hosting guide](https://github.com/airencracken/overlook/blob/v0.9.0/docs/deployment.md)
 to configure users and start the service. Use the
-[ComfySSO hosting guide](https://github.com/airencracken/comfysso/blob/v0.1.3/docs/deployment.md)
+[ComfySSO hosting guide](https://github.com/airencracken/comfysso/blob/v0.2.0/docs/deployment.md)
 to create the private issuer configuration before starting Dex.
 
 ### SSH terminal access
