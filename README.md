@@ -9,8 +9,8 @@ and small communities.
 | `www-apps/witmoot` | `0.32.0` | [Witmoot](https://github.com/airencracken/witmoot): a bulletin board |
 | `www-apps/songstead` | `0.25.0` | [Songstead](https://github.com/airencracken/songstead): music recommendations |
 | `www-apps/folkweave` | `0.19.0` | [Folkweave](https://github.com/airencracken/folkweave): a private group timeline |
-| `www-apps/tidings` | `0.23.0` | [Tidings](https://github.com/airencracken/tidings): an RSS and Atom reader |
-| `www-apps/overlook` | `0.9.0` | [Overlook](https://github.com/airencracken/overlook), a personal start page |
+| `www-apps/tidings` | `0.24.0` | [Tidings](https://github.com/airencracken/tidings): an RSS and Atom reader |
+| `www-apps/overlook` | `0.10.0` | [Overlook](https://github.com/airencracken/overlook), a personal start page |
 | `www-apps/comfysso` | `0.2.0` | [ComfySSO](https://github.com/airencracken/comfysso), optional shared sign-in |
 
 Release ebuilds build the published source with a checksummed bundle of Go
@@ -145,7 +145,7 @@ Each app's deployment guide has the details:
 [Witmoot](https://github.com/airencracken/witmoot/blob/v0.32.0/docs/deployment.md),
 [Songstead](https://github.com/airencracken/songstead/blob/v0.25.0/docs/deployment.md),
 [Folkweave](https://github.com/airencracken/folkweave/blob/v0.19.0/docs/deployment.md),
-[Tidings](https://github.com/airencracken/tidings/blob/v0.23.0/docs/deployment.md).
+[Tidings](https://github.com/airencracken/tidings/blob/v0.24.0/docs/deployment.md).
 
 OpenRC logs go to `/var/log/APP.log` and logrotate rotates them; keep its cron
 job or timer on. Under systemd, logs go to the journal.
@@ -165,7 +165,7 @@ To change the schedule, set `APP_BACKUP_INTERVAL` (0 turns it off),
 [Witmoot](https://github.com/airencracken/witmoot/blob/v0.32.0/docs/automatic-backups.md),
 [Songstead](https://github.com/airencracken/songstead/blob/v0.25.0/docs/automatic-backups.md),
 [Folkweave](https://github.com/airencracken/folkweave/blob/v0.19.0/docs/automatic-backups.md),
-[Tidings](https://github.com/airencracken/tidings/blob/v0.23.0/docs/automatic-backups.md).
+[Tidings](https://github.com/airencracken/tidings/blob/v0.24.0/docs/automatic-backups.md).
 
 Imvault can also write extra verified snapshots to another directory. Create
 `/var/backups/imvault` (mode 0700, owned by `imvault`), then enable
@@ -182,7 +182,7 @@ until you configure them, and accounts stay separate. See the suite guides for
 [Witmoot](https://github.com/airencracken/witmoot/blob/v0.32.0/docs/suite.md),
 [Songstead](https://github.com/airencracken/songstead/blob/v0.25.0/docs/suite.md),
 [Folkweave](https://github.com/airencracken/folkweave/blob/v0.19.0/docs/suite.md) and
-[Tidings](https://github.com/airencracken/tidings/blob/v0.23.0/docs/suite.md).
+[Tidings](https://github.com/airencracken/tidings/blob/v0.24.0/docs/suite.md).
 
 ### Start page and shared sign-in
 
@@ -197,7 +197,7 @@ emerge --ask www-apps/overlook::comfyware
 emerge --ask www-apps/comfysso::comfyware
 ```
 
-Follow the [Overlook hosting guide](https://github.com/airencracken/overlook/blob/v0.9.0/docs/deployment.md)
+Follow the [Overlook hosting guide](https://github.com/airencracken/overlook/blob/v0.10.0/docs/deployment.md)
 to configure users and start the service. Use the
 [ComfySSO hosting guide](https://github.com/airencracken/comfysso/blob/v0.2.0/docs/deployment.md)
 to create the private issuer configuration before starting Dex.

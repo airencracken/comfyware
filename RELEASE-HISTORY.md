@@ -3,6 +3,21 @@
 Notes from past overlay releases. Each app's own release notes are the full
 record.
 
+## Reading habits, story grouping, and widget layout
+
+Tidings 0.24.0 adds Your reading, a private page of what each member reads,
+saves and skips most by topic, source and tag over 7, 30 or 90 days or chosen
+dates. The owner can turn it off, which deletes everyone's history. Story
+grouping now finds coverage of the same story across publishers, muted topics
+also match link sections and plurals, and share links show pictures Tidings
+already cached. Tidings upgrades its database to schema 26.
+
+Overlook 0.10.0 stacks widgets in columns so short ones leave no blank space,
+and Arrange saves order and widths together, with Cancel, touch dragging and
+a Wide toggle.
+
+Both use Comfylib 0.19.0. Back up service data before upgrading.
+
 ## Connected menus, photo highlights and source discovery
 
 Use Ctrl K or Command K in any of the six apps to open Jump to. With a
