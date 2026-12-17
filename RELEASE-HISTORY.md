@@ -3,6 +3,17 @@
 Notes from past overlay releases. Each app's own release notes are the full
 record.
 
+## Whole stories and fetching
+
+Tidings 0.27.0 says when a fetched story is only the opening a publisher
+sends to readers who aren't signed in, links to the rest and drops the
+subscription pitch, and labels sources whose full stories keep arriving cut
+short. A new Fetching page shows how each source is being fetched and
+whether stories may be missed between checks. Story grouping now matches
+amounts written differently ("$2B", "$2 billion"). Schema 28: back up the
+stopped data directory before upgrading; 0.26.1 cannot open the upgraded
+database.
+
 ## Reading charts
 
 Tidings 0.26.1 draws Your reading as charts: a bar splitting read, saved
