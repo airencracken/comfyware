@@ -3,6 +3,16 @@
 Notes from past overlay releases. Each app's own release notes are the full
 record.
 
+## Finished stories and stacked groups
+
+Tidings 0.25.0 marks a story read once a reader reaches its end and has
+spent a few seconds on it, with Mark unread in place; each reader can turn
+this off. Mark this page read is gone from the shelves. Grouped coverage
+shows as a stacked card listing the other sources, and upgrading regroups
+the newest 4,000 stories, which 0.24.0 did not. The story page now follows
+the chosen page width. Tidings upgrades its database to schema 27; back up
+service data before upgrading.
+
 ## Reading habits, story grouping, and widget layout
 
 Tidings 0.24.0 adds Your reading, a private page of what each member reads,
