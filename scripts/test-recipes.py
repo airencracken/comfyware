@@ -387,7 +387,7 @@ def readme_errors(readme, newest):
             if pinned != version:
                 errors.append(f"{app} link pinned to v{pinned}, not v{version}")
     if re.search(r"\bimvault\b", prose(readme)):
-        errors.append("Imvault is capitalised in prose")
+        errors.append("Imvault is capitalized in prose")
     return errors
 
 
@@ -441,7 +441,7 @@ class ReadmeConsistency(unittest.TestCase):
         readme = (ROOT / "README.md").read_text()
         newest = newest_versions()
         mutations = {
-            "capitalised": readme + "\nInstall imvault first.\n",
+            "capitalized": readme + "\nInstall imvault first.\n",
             "out of order": readme.replace("## Update\n", "## Later\n", 1).replace("## Coordinated releases\n", "## Update\n", 1),
             "Also made here must come last": readme + "\n## Afterword\n",
             "release note in README": readme.replace("## Update\n", "## Update\n\nWitmoot 0.18.4 refreshes replies.\n", 1),
@@ -567,7 +567,7 @@ class TrustedProxyRename(unittest.TestCase):
         mutations = {
             "no rename in preinst": self.text.replace(
                 '\timvault_rename_trusted_proxies "${EROOT}/etc/conf.d/imvault"\n', ""),
-            "true not recognised": self.text.replace("(1|t|T|TRUE|true|True)", "(yes)"),
+            "true not recognized": self.text.replace("(1|t|T|TRUE|true|True)", "(yes)"),
             "matches any mention": self.text.replace(
                 "grep -Eq '^[[:space:]]*(#[[:space:]]*)?(export[[:space:]]+)?IMVAULT_TRUST_PROXY_HEADERS=' ",
                 "grep -q 'IMVAULT_TRUST_PROXY_HEADERS' "),

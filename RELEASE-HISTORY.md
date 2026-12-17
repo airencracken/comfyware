@@ -201,7 +201,7 @@ Imvault 0.26.0, Witmoot 0.24.0, Songstead 0.17.0, Folkweave 0.7.1 and Tidings
 0.9.0 all pin the published
 [Comfylib v0.7.1](https://github.com/airencracken/comfylib/releases/tag/v0.7.1).
 Sizes are shown in binary units (MiB), and each app offers System, Light and
-Dark themes with colour palettes that owners can set for the site. None of the
+Dark themes with color palettes that owners can set for the site. None of the
 apps records who signs in or what anyone opens any more; admin metrics show site
 health and security counts instead, and the upgrade deletes the stored sign-in
 and view history.
