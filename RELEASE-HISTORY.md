@@ -3,6 +3,14 @@
 Notes from past overlay releases. Each app's own release notes are the full
 record.
 
+## Reading charts
+
+Tidings 0.26.1 draws Your reading as charts: a bar splitting read, saved
+and skipped, a calendar of stories read each day, and a two-sided bar for
+each topic, source and tag, every one with a table view. Tidings now uses
+American spelling throughout. No schema change: 0.25.0 still opens the
+data directory.
+
 ## Finished stories and stacked groups
 
 Tidings 0.25.0 marks a story read once a reader reaches its end and has
