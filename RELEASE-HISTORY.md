@@ -3,6 +3,17 @@
 Notes from past overlay releases. Each app's own release notes are the full
 record.
 
+## Discover and whole stories
+
+Tidings 0.28.0 ranks new sources on Discover by what each member reads,
+with profiles each server keeps current by checking about one directory
+feed a minute (the owner can turn this off under Admin). Feeds are checked
+by how often they post, full stories split around ads arrive whole, embeds
+and unshown pictures become links, feed parsing is more careful about
+titles, keys, dates and encodings, JSON Feed is supported, and lookalike
+headlines are no longer stacked. Schema 29: back up the stopped data
+directory before upgrading; 0.27.0 cannot open the upgraded database.
+
 ## Whole stories and fetching
 
 Tidings 0.27.0 says when a fetched story is only the opening a publisher
