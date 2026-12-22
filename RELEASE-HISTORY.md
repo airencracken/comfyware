@@ -3,6 +3,20 @@
 Notes from past overlay releases. Each app's own release notes are the full
 record.
 
+## Phone headers and trying sources
+
+Tidings 0.29.0, Imvault 0.36.0, Witmoot 0.33.0, Folkweave 0.20.0 and
+Songstead 0.26.0 fold their headers into two short rows on phones, using
+Comfylib 0.20.0. Tidings can also try a source for two weeks, show who a
+site reads, and leaves publishers' share buttons out of stories; shared
+stories read like articles and preview in chat apps. Folkweave opens on
+people's posts, with the form folded into one line. Songstead puts a
+friend's note right under the song.
+
+Tidings moves to schema 30: back up the stopped data directory before
+upgrading; 0.28.0 cannot open the upgraded database. The other apps' schemas
+are unchanged.
+
 ## Discover and whole stories
 
 Tidings 0.28.0 ranks new sources on Discover by what each member reads,
