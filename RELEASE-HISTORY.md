@@ -3,6 +3,16 @@
 Notes from past overlay releases. Each app's own release notes are the full
 record.
 
+## Front pages in Tidings
+
+Tidings 0.32.0 adds a shelf with a few stories a day from Hacker News, Lobsters
+and five other front pages, and suggests sites that keep reaching them. It
+is off until the owner turns it on under Admin, since your server then contacts
+those sites. It uses Comfylib 0.22.1.
+
+It upgrades the database to schema 33. Stop Tidings and back up its data
+directory first; older versions cannot open it afterward.
+
 ## Backup warnings
 
 Imvault 0.38.1, Tidings 0.31.0, Witmoot 0.35.0, Songstead 0.28.0 and Folkweave
