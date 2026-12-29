@@ -3,6 +3,20 @@
 Notes from past overlay releases. Each app's own release notes are the full
 record.
 
+## Backup warnings
+
+Imvault 0.38.1, Tidings 0.31.0, Witmoot 0.35.0, Songstead 0.28.0 and Folkweave
+0.22.0 warn owners when automatic backups have stopped, with the reason and the
+setting to change. They use Comfylib 0.22.0. No database changes from the
+releases before them.
+
+Imvault now refuses a photo collection over the backup limit before copying it.
+Earlier releases copied up to the limit, 5 GiB by default, and threw the copy
+away every 15 minutes.
+
+It also fixes the full-screen photo viewer in 0.37.0, which could go back two
+pages when closed.
+
 ## Sunday paper and connected apps
 
 Overlook 0.11.0 connects to the other apps with one approval each, opens on
