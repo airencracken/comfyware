@@ -3,6 +3,21 @@
 Notes from past overlay releases. Each app's own release notes are the full
 record.
 
+## Sunday paper and connected apps
+
+Overlook 0.11.0 connects to the other apps with one approval each, opens on
+Today, searches every connected app, and lays out a Sunday paper of what the
+household shared and a family book of the year. Imvault 0.37.0 shows photos
+full screen, and Tidings 0.30.0 saves any web page. Those releases, Witmoot
+0.34.0, Songstead 0.27.0 and Folkweave 0.21.0 use Comfylib 0.21.0. Upgrade
+them together so that Overlook can search and print from all of them.
+
+Every database except Folkweave's is upgraded on first start: Tidings to schema
+32, Witmoot to 36, Songstead to 19, Imvault with migration 045, and Overlook's
+settings. Back up the stopped data directories before upgrading; earlier
+releases cannot open them afterward. Automatic backups refuse a copy over
+5 GiB by default, so check that a large photo collection has a recent one.
+
 ## Phone headers and trying sources
 
 Tidings 0.29.0, Imvault 0.36.0, Witmoot 0.33.0, Folkweave 0.20.0 and
