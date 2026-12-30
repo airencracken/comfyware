@@ -3,6 +3,16 @@
 Notes from past overlay releases. Each app's own release notes are the full
 record.
 
+## Topics and names in Tidings
+
+Tidings 0.33.0 works out what stories are about when their publisher does not
+say, and shows who is in the news. Two small neural networks that come with the
+program do this on your server; they use no AI service. Members can correct
+both. It also checks sources and front pages more often.
+
+It upgrades the database to schema 35. Stop Tidings and back up its data
+directory first; older versions cannot open it afterward.
+
 ## Front pages in Tidings
 
 Tidings 0.32.0 adds a shelf with a few stories a day from Hacker News, Lobsters
