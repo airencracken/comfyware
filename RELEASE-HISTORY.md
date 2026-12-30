@@ -3,6 +3,15 @@
 Notes from past overlay releases. Each app's own release notes are the full
 record.
 
+## Following names in Tidings
+
+Tidings 0.34.0 lets members follow a person, organization, place or thing. It
+stacks more reports of the same news together, and members can take a story
+that does not belong out of a stack.
+
+It upgrades the database to schema 36. Stop Tidings and back up its data
+directory first; older versions cannot open it afterward.
+
 ## Topics and names in Tidings
 
 Tidings 0.33.0 works out what stories are about when their publisher does not
