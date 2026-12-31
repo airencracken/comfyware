@@ -3,6 +3,17 @@
 Notes from past overlay releases. Each app's own release notes are the full
 record.
 
+## Photo search in Imvault
+
+Imvault 0.39.0 finds photos by what they show, with small neural networks that
+run on the server. The program grows from about 10 to 32 MiB to download. Photo
+search starts on, and admins can turn it off. Imvault also lists lookalike and
+blurry photos.
+
+This release changes the database. From now on, Imvault makes a verified backup
+of its database before such a change. The backup is on the same disk, so keep a
+copy on another machine too.
+
 ## Discover in Tidings
 
 Tidings 0.35.0 suggests sources from what each member reads as well as what
