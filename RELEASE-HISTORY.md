@@ -3,6 +3,15 @@
 Notes from past overlay releases. Each app's own release notes are the full
 record.
 
+## Wander in Tidings
+
+Tidings 0.37.0 adds Wander, which shows small personal sites one page at a time
+and follows the links between them. Muted topics and interests match
+abbreviations, and a muted topic can also hide stories that only seem to be
+about it. The owner can let Tidings check the small sites and find more, which
+is off by default. The database is upgraded on first start, after a verified
+backup.
+
 ## Worth a look in Tidings
 
 Tidings 0.36.0 replaces Interest matches with a short list that mixes stories
