@@ -3,6 +3,12 @@
 Notes from past overlay releases. Each app's own release notes are the full
 record.
 
+## Discover in Tidings
+
+Tidings 0.35.0 suggests sources from what each member reads as well as what
+they follow. Link radar no longer suggests following places everyone links to,
+such as YouTube and GitHub. The database is unchanged.
+
 ## Following names in Tidings
 
 Tidings 0.34.0 lets members follow a person, organization, place or thing. It
