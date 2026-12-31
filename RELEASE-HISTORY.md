@@ -3,6 +3,17 @@
 Notes from past overlay releases. Each app's own release notes are the full
 record.
 
+## Worth a look in Tidings
+
+Tidings 0.36.0 replaces Interest matches with a short list that mixes stories
+about each member's interests with some from sources they don't follow. A small
+neural network that runs on the server helps choose them, and makes the program
+about 8 MiB larger.
+
+This release changes the database. From now on, Tidings makes a verified backup
+of its database before such a change. The backup is on the same disk, so keep a
+copy on another machine too.
+
 ## Photo search in Imvault
 
 Imvault 0.39.0 finds photos by what they show, with small neural networks that
