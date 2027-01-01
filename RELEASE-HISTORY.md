@@ -3,6 +3,16 @@
 Notes from past overlay releases. Each app's own release notes are the full
 record.
 
+## Share links that let people join
+
+In Tidings 0.38.0 and Imvault 0.40.0, whoever makes a share link can let people
+ask to join. Once an admin turns it on, members who can invite people can also
+let the first few who use a link join straight away. That switch starts off.
+
+Tidings also sends pages from Wander to others in the household, leads from
+names in the news to small sites, and sets up web search under Admin. Both
+databases are upgraded on first start, after a verified backup.
+
 ## Wander in Tidings
 
 Tidings 0.37.0 adds Wander, which shows small personal sites one page at a time
